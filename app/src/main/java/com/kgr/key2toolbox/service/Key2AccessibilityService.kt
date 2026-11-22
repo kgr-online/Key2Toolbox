@@ -1672,12 +1672,6 @@ class Key2AccessibilityService : AccessibilityService() {
 
     // ------------------------------------------------------------- Lifecycle
 
-    /** The system wants memory back: drop the Recents snapshot cache (it rebuilds on demand). */
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        SlimRecentsController.trimSnapshots()
-    }
-
     override fun onInterrupt() {}
 
     override fun onUnbind(intent: Intent?): Boolean {

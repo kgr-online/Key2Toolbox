@@ -13,7 +13,7 @@ All notable changes to Key2 Toolbox are documented here.
 
 ### Fixed
 
-- **Less work around unlock, and idle memory that no longer grows.** SCREEN_ON and USER_PRESENT each queued five root shells for the nav-button reconcile; they now share one burst. IME and nav state are re-read only on window events (they were re-read, with a `windows()` query, on every accessibility event). The Recents snapshot cache held up to 40 decoded bitmaps in the native heap for the life of the process (9 MB fresh, 44 MB after a day); it now holds 16, is dropped 45 s after the overlay closes and on `onTrimMemory`, and QR Enlarger frees its enlarged bitmap on dismiss.
+- **Less work around unlock.** SCREEN_ON and USER_PRESENT each queued five root shells for the nav-button reconcile; they now share one burst. IME and nav state are re-read only on window events (they were re-read, with a `windows()` query, on every accessibility event). QR Enlarger frees its enlarged bitmap on dismiss.
 - The two notification listeners are labelled "Key2 Toolbox: LED Notify" and "Key2 Toolbox: Ticker" in Notification access (both showed the bare app name).
 
 - **Recents (Masonry): swiping a tile away also removed its neighbour.** `removeView` sends ACTION_CANCEL to a view that is the current touch target before taking it out of its child array. The cancel re-entered the swipe listener, which dismissed again; the outer removal then dropped the next sibling by a stale index, so the neighbour left the grid though its task stayed open. Dismissal is now idempotent and the gesture state is cleared before any removal.
