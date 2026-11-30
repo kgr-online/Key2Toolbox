@@ -607,6 +607,8 @@
     <string name="recents_slim_anim_duration">Durata dell\'animazione</string>
     <string name="recents_slim_anim_off">Disattivata</string>
     <string name="recents_slim_anim_hint">Moltiplica il tempo di base e segue la scala delle animazioni di sistema (Opzioni sviluppatore). 100% corrisponde alla velocità di sistema.</string>
+    <string name="recents_keep_toolbox_title">Mantieni Toolbox in esecuzione</string>
+    <string name="recents_keep_toolbox_desc">Chiudi tutto salta Toolbox, e scartare la sua scheda la rimuove soltanto. Arrestare l\'app disattiverebbe il suo servizio di accessibilità.</string>
     <string name="recents_slim_corner_grid">Raggio degli angoli della griglia</string>
     <string name="recents_slim_corner_quilt">Raggio degli angoli del mosaico</string>
     <string name="recents_slim_corner_square">Squadrati</string>

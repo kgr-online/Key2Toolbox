@@ -627,6 +627,8 @@
     <string name="recents_slim_anim_duration">Duración de la animación</string>
     <string name="recents_slim_anim_off">Desactivada</string>
     <string name="recents_slim_anim_hint">Multiplica el tiempo base y sigue la escala de animación del sistema (Opciones de desarrollador). 100% iguala la velocidad del sistema.</string>
+    <string name="recents_keep_toolbox_title">Mantener Toolbox en ejecución</string>
+    <string name="recents_keep_toolbox_desc">Cerrar todo omite Toolbox, y descartar su propia tarjeta solo la quita de la lista. Detener la app desactivaría su servicio de accesibilidad.</string>
     <string name="recents_slim_corner_grid">Radio de esquinas de la cuadrícula</string>
     <string name="recents_slim_corner_quilt">Radio de esquinas del mosaico</string>
     <string name="recents_slim_corner_square">Cuadradas</string>

@@ -4,6 +4,12 @@ All notable changes to Key2 Toolbox are documented here.
 
 ## [Unreleased]
 
+## [5.7.1] - 2026-11-30
+
+### Added
+
+- **Recents: keep Toolbox running on Close all.** Close all, and dismissing Toolbox's own card, no longer force-stop Toolbox. Android switches off the accessibility service of a force-stopped app, so Recents used to disable the service it runs in. Toolbox's task is now only removed from the list. New switch on the Recents screen, on by default, shown with the Slim List, Masonry and standalone Grid overlays.
+
 ## [5.7.0] - 2026-11-28
 
 ### Added

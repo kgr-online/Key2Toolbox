@@ -607,6 +607,8 @@
     <string name="recents_slim_anim_duration">Animationsdauer</string>
     <string name="recents_slim_anim_off">Aus</string>
     <string name="recents_slim_anim_hint">Multipliziert die Basiszeit und folgt der System-Animationsskala (Entwickleroptionen). 100 % entspricht der Systemgeschwindigkeit.</string>
+    <string name="recents_keep_toolbox_title">Toolbox weiterlaufen lassen</string>
+    <string name="recents_keep_toolbox_desc">Alle schließen überspringt Toolbox, und das Entfernen der eigenen Karte entfernt nur die Karte. Ein Beenden der App würde ihren Bedienungshilfen-Dienst abschalten.</string>
     <string name="recents_slim_corner_grid">Eckenradius des Rasters</string>
     <string name="recents_slim_corner_quilt">Eckenradius des Mosaiks</string>
     <string name="recents_slim_corner_square">Eckig</string>

@@ -607,6 +607,8 @@
     <string name="recents_slim_anim_duration">Animatieduur</string>
     <string name="recents_slim_anim_off">Uit</string>
     <string name="recents_slim_anim_hint">Vermenigvuldigt de basistijd en volgt de systeemanimatieschaal (Ontwikkelaarsopties). 100% komt overeen met de systeemsnelheid.</string>
+    <string name="recents_keep_toolbox_title">Toolbox laten draaien</string>
+    <string name="recents_keep_toolbox_desc">Alles sluiten slaat Toolbox over, en het verwijderen van de eigen kaart haalt alleen de kaart weg. Het stoppen van de app zou de toegankelijkheidsservice uitschakelen.</string>
     <string name="recents_slim_corner_grid">Hoekradius van het raster</string>
     <string name="recents_slim_corner_quilt">Hoekradius van het mozaïek</string>
     <string name="recents_slim_corner_square">Vierkant</string>

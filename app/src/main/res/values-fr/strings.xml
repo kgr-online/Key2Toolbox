@@ -607,6 +607,8 @@
     <string name="recents_slim_anim_duration">Durée de l\'animation</string>
     <string name="recents_slim_anim_off">Désactivée</string>
     <string name="recents_slim_anim_hint">Multiplie la durée de base et suit l\'échelle d\'animation du système (Options pour les développeurs). 100 % correspond à la vitesse du système.</string>
+    <string name="recents_keep_toolbox_title">Garder Toolbox actif</string>
+    <string name="recents_keep_toolbox_desc">Tout fermer ignore Toolbox, et fermer sa propre carte ne fait que la retirer. Arrêter l\'app désactiverait son service d\'accessibilité.</string>
     <string name="recents_slim_corner_grid">Rayon des coins de la grille</string>
     <string name="recents_slim_corner_quilt">Rayon des coins de la mosaïque</string>
     <string name="recents_slim_corner_square">Carrés</string>

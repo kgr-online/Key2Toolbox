@@ -520,7 +520,7 @@ object SlimRecentsOverlayController {
             setOnClickListener {
                 safeUi {
                     val tasks = currentTasks
-                    runSafely { SlimRecentsController.dismissAll(tasks) }
+                    runSafely { SlimRecentsController.dismissAll(tasks, SlimRecentsController.sparedPackage(svc)) }
                     hide(expandTaskId = null)
                 }
             }
@@ -857,7 +857,7 @@ object SlimRecentsOverlayController {
      */
     private fun dismissTile(v: View, task: SlimTask) {
         if (!dismissing.add(task.taskId)) return
-        runSafely { SlimRecentsController.dismissTask(task) }
+        runSafely { SlimRecentsController.dismissTask(task, Key2AccessibilityService.instance?.let { SlimRecentsController.sparedPackage(it) }) }
         cardViews.remove(task.taskId); headerViews.remove(task.taskId); thumbViews.remove(task.taskId)
         (v.parent as? ViewGroup)?.removeView(v)
     }

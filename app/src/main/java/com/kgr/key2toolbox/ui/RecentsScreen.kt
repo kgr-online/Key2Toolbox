@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -147,6 +148,7 @@ fun RecentsScreen(onBack: () -> Unit) {
         // launcher hook involved, so this is a separate control from the GRID/
         // STOCK transparency slider below.
         if (mode.isOverlay || gridOverlay) {
+            KeepToolboxRow(prefs)
             DescriptionDivider()
             Text(
                 stringResource(R.string.recents_slim_appearance_section),
@@ -365,5 +367,28 @@ fun RecentsScreen(onBack: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/** Whether Close all / dismissing Toolbox's own card may stop this app (stopping it switches its accessibility service off). */
+@Composable
+private fun KeepToolboxRow(prefs: android.content.SharedPreferences) {
+    var keep by remember { mutableStateOf(SlimRecentsController.keepToolbox(prefs)) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.recents_keep_toolbox_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.recents_keep_toolbox_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = keep, onCheckedChange = {
+            keep = it
+            prefs.edit().putBoolean(SlimRecentsController.KEY_KEEP_TOOLBOX, it).apply()
+        })
     }
 }

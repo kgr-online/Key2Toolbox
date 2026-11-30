@@ -607,6 +607,8 @@
     <string name="recents_slim_anim_duration">Durada de l\'animació</string>
     <string name="recents_slim_anim_off">Desactivada</string>
     <string name="recents_slim_anim_hint">Multiplica el temps base i segueix l\'escala d\'animació del sistema (Opcions de desenvolupador). 100% iguala la velocitat del sistema.</string>
+    <string name="recents_keep_toolbox_title">Mantén Toolbox en execució</string>
+    <string name="recents_keep_toolbox_desc">Tanca-ho tot omet Toolbox, i descartar la seva targeta només la treu de la llista. Aturar l\'app desactivaria el seu servei d\'accessibilitat.</string>
     <string name="recents_slim_corner_grid">Radi de les cantonades de la quadrícula</string>
     <string name="recents_slim_corner_quilt">Radi de les cantonades del mosaic</string>
     <string name="recents_slim_corner_square">Quadrades</string>

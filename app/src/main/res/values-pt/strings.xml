@@ -581,6 +581,8 @@
     <string name="recents_slim_anim_duration">Duração da animação</string>
     <string name="recents_slim_anim_off">Desativada</string>
     <string name="recents_slim_anim_hint">Multiplica o tempo base e segue a escala de animação do sistema (Opções de programador). 100% corresponde à velocidade do sistema.</string>
+    <string name="recents_keep_toolbox_title">Manter o Toolbox em execução</string>
+    <string name="recents_keep_toolbox_desc">Fechar tudo ignora o Toolbox, e dispensar o seu próprio cartão apenas o remove. Parar a app desativaria o seu serviço de acessibilidade.</string>
     <string name="recents_slim_corner_grid">Raio dos cantos da grelha</string>
     <string name="recents_slim_corner_quilt">Raio dos cantos do mosaico</string>
     <string name="recents_slim_corner_square">Quadrados</string>

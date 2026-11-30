@@ -688,6 +688,8 @@
     <string name="recents_slim_anim_duration">Animation duration</string>
     <string name="recents_slim_anim_off">Off</string>
     <string name="recents_slim_anim_hint">Multiplies the base time and follows the system animation scale (Developer options). 100% matches the system speed.</string>
+    <string name="recents_keep_toolbox_title">Keep Toolbox running</string>
+    <string name="recents_keep_toolbox_desc">Close all skips Toolbox, and dismissing its own card only removes the card. Stopping the app would switch its accessibility service off.</string>
     <string name="recents_slim_corner_grid">Grid corner radius</string>
     <string name="recents_slim_corner_quilt">Masonry corner radius</string>
     <string name="recents_slim_corner_square">Square</string>

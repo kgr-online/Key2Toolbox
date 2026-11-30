@@ -118,16 +118,29 @@ object SlimRecentsController {
      * background orphan; the force-stop is a no-op if the process already
      * exited on its own. Blocking - call off the main thread.
      */
-    fun dismissTask(task: SlimTask) {
-        RootShell.run("am stack remove ${task.taskId} ; am force-stop ${task.packageName}")
+    fun dismissTask(task: SlimTask, spared: String? = null) {
+        // A force-stop of this app switches its accessibility service off (Android drops the services of a
+        // force-stopped package), so a spared package only has its task record removed.
+        val stop = if (task.packageName == spared) "" else " ; am force-stop ${task.packageName}"
+        RootShell.run("am stack remove ${task.taskId}$stop")
     }
 
-    /** Removes every listed task in one shell round-trip. */
-    fun dismissAll(tasks: List<SlimTask>) {
-        if (tasks.isEmpty()) return
-        val cmd = tasks.joinToString(" ; ") { "am stack remove ${it.taskId} ; am force-stop ${it.packageName}" }
+    /** Removes every listed task in one shell round-trip. The [spared] package keeps its card and its process. */
+    fun dismissAll(tasks: List<SlimTask>, spared: String? = null) {
+        val todo = tasks.filter { it.packageName != spared }
+        if (todo.isEmpty()) return
+        val cmd = todo.joinToString(" ; ") { "am stack remove ${it.taskId} ; am force-stop ${it.packageName}" }
         RootShell.run(cmd)
     }
+
+    /** Keep Toolbox running when apps are closed from our Recents (Close all, or dismissing its own card). */
+    const val KEY_KEEP_TOOLBOX = "recents_keep_toolbox"
+
+    fun keepToolbox(sp: SharedPreferences): Boolean = sp.getBoolean(KEY_KEEP_TOOLBOX, true)
+
+    /** The package Close all and the dismiss gesture must not force-stop, or null when the user turned that off. */
+    fun sparedPackage(context: Context): String? =
+        if (keepToolbox(prefs(context))) context.packageName else null
 
     // --- snapshots + tile spans (Masonry mode) --------------------
 
