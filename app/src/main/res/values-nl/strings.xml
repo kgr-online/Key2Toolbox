@@ -801,7 +801,6 @@
     <string name="airplane_unskip">Overslaan ongedaan maken</string>
     <string name="airplane_delete">Verwijderen</string>
     <string name="title_battery_meter">Batterijmeter</string>
-    <string name="subtitle_battery_meter">Live vermogen, stroom, spanning en temperatuur, met optionele melding</string>
     <string name="battery_meter_intro">Live metingen van de batterijmeter. Een negatief vermogen betekent dat de telefoon uit de batterij put; positief dat er energie in stroomt. Tijdens het laden is dit wat de cel bereikt, niet wat de lader levert.</string>
     <string name="battery_meter_channel">Batterijmeter</string>
     <string name="battery_meter_charging">Opladen</string>

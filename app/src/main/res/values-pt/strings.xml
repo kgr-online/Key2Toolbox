@@ -775,7 +775,6 @@
     <string name="airplane_unskip">Anular salto</string>
     <string name="airplane_delete">Eliminar</string>
     <string name="title_battery_meter">Medidor de bateria</string>
-    <string name="subtitle_battery_meter">Potência, corrente, tensão e temperatura em direto, com notificação opcional</string>
     <string name="battery_meter_intro">Leituras em direto do medidor da bateria. Uma potência negativa significa que o telefone está a retirar da bateria; positiva, que entra energia nela. Durante o carregamento, é o que chega à célula, não o que o carregador fornece.</string>
     <string name="battery_meter_channel">Medidor de bateria</string>
     <string name="battery_meter_charging">A carregar</string>

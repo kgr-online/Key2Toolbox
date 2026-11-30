@@ -41,6 +41,14 @@ object TelemetryController {
     const val KEY_BLOCKED_PACKAGES = "telemetry_blocked_packages"
     private const val BLOCKLIST_PATH = "/data/adb/.telemetry_blocked"
 
+    /**
+     * Packages the user unticked by hand. The watchdog enrolls newly detected apps on its own (see
+     * block_telemetry_template.sh), and this list is what keeps it from re-enrolling an app that was left out on
+     * purpose. Mirrored to [EXCLUDED_PATH] for the script.
+     */
+    const val KEY_EXCLUDED_PACKAGES = "telemetry_excluded_packages"
+    private const val EXCLUDED_PATH = "/data/adb/.telemetry_excluded"
+
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -95,7 +103,22 @@ object TelemetryController {
     }
 
     /** Re-writes the root-side blocklist from the saved set (used after a backup restore). */
-    fun resyncBlocklist(context: Context) = mirrorBlocklist(blockedPackages(context))
+    fun resyncBlocklist(context: Context) = mirrorLists(context)
+
+    fun excludedPackages(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_EXCLUDED_PACKAGES, emptySet()) ?: emptySet()
+
+    /**
+     * Pulls into the saved set the packages the watchdog enrolled on its own, so the list in the app shows them as
+     * blocked. Blocking (root read): call off the main thread. Unreadable file = nothing to merge.
+     */
+    fun syncFromDaemon(context: Context) {
+        val fromFile = RootShell.run("cat $BLOCKLIST_PATH 2>/dev/null").outString
+            .lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        val current = blockedPackages(context)
+        val merged = current + (fromFile - excludedPackages(context))
+        if (merged != current) prefs(context).edit().putStringSet(KEY_BLOCKED_PACKAGES, merged).apply()
+    }
 
     /** Packages currently enrolled for per-app telemetry blocking. */
     fun blockedPackages(context: Context): Set<String> =
@@ -114,9 +137,12 @@ object TelemetryController {
      */
     fun setPackageBlocked(context: Context, pkg: String, blocked: Boolean) {
         val updated = blockedPackages(context).toMutableSet()
-        if (blocked) updated.add(pkg) else updated.remove(pkg)
-        prefs(context).edit().putStringSet(KEY_BLOCKED_PACKAGES, updated).apply()
-        mirrorBlocklist(updated)
+        val excluded = excludedPackages(context).toMutableSet()
+        if (blocked) { updated.add(pkg); excluded.remove(pkg) } else { updated.remove(pkg); excluded.add(pkg) }
+        prefs(context).edit()
+            .putStringSet(KEY_BLOCKED_PACKAGES, updated)
+            .putStringSet(KEY_EXCLUDED_PACKAGES, excluded).apply()
+        mirrorLists(context)
         if (blocked) applyLiveForPackage(pkg)
     }
 
@@ -124,8 +150,11 @@ object TelemetryController {
     fun blockAllDetected(context: Context) {
         val all = blockReport().map { it.pkg }.toSet()
         val updated = blockedPackages(context) + all
-        prefs(context).edit().putStringSet(KEY_BLOCKED_PACKAGES, updated).apply()
-        mirrorBlocklist(updated)
+        // An explicit "block everything" overrides earlier opt-outs.
+        prefs(context).edit()
+            .putStringSet(KEY_BLOCKED_PACKAGES, updated)
+            .putStringSet(KEY_EXCLUDED_PACKAGES, excludedPackages(context) - all).apply()
+        mirrorLists(context)
         applyLive()
     }
 
@@ -135,9 +164,13 @@ object TelemetryController {
      * names, never free-form user text, so no shell-metacharacter risk from
      * embedding them directly in the heredoc below.
      */
-    private fun mirrorBlocklist(pkgs: Set<String>) {
-        val body = pkgs.joinToString("\n")
-        RootShell.run("cat > $BLOCKLIST_PATH << 'K2TB_EOF'\n$body\nK2TB_EOF")
+    private fun mirrorLists(context: Context) {
+        val blocked = blockedPackages(context).joinToString("\n")
+        val excluded = excludedPackages(context).joinToString("\n")
+        RootShell.run(
+            "cat > $BLOCKLIST_PATH << 'K2TB_EOF'\n$blocked\nK2TB_EOF\n" +
+                "cat > $EXCLUDED_PATH << 'K2TB_EOF'\n$excluded\nK2TB_EOF"
+        )
     }
 
     /**

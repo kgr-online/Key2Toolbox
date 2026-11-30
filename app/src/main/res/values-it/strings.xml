@@ -801,7 +801,6 @@
     <string name="airplane_unskip">Annulla salto</string>
     <string name="airplane_delete">Elimina</string>
     <string name="title_battery_meter">Misuratore batteria</string>
-    <string name="subtitle_battery_meter">Potenza, corrente, tensione e temperatura in tempo reale, con notifica opzionale</string>
     <string name="battery_meter_intro">Letture in tempo reale dal misuratore della batteria. Una potenza negativa indica che il telefono sta prelevando dalla batteria; positiva, che l\'energia vi sta entrando. In carica è ciò che arriva alla cella, non ciò che eroga il caricabatterie.</string>
     <string name="battery_meter_channel">Misuratore batteria</string>
     <string name="battery_meter_charging">In carica</string>

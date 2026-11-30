@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
@@ -90,7 +91,6 @@ val networkScreens = listOf(
 
 val systemScreens = listOf(
     Screen.AdBlock,
-    Screen.BatteryMeter,
     Screen.DenylistManager,
     Screen.GmsSensorGuard,
     Screen.K2PF,
@@ -105,6 +105,9 @@ val systemScreens = listOf(
 fun HomeScreen() {
     var tab by remember { mutableStateOf(AppTab.Info) }
     var detail by remember { mutableStateOf<Screen?>(null) }
+    // One scroll state per tab, kept here: a tab's list leaves the composition while a detail screen is open, and its own
+    // state would go with it, so coming back would start at the top.
+    val scrolls = AppTab.entries.associateWith { rememberScrollState() }
 
     // Screens whose feature the ROM already provides natively (see RomFeatures).
     val context = LocalContext.current
@@ -140,11 +143,11 @@ fun HomeScreen() {
             if (current != null) {
                 DetailHost(current, onNavigate = { detail = it }) { detail = null }
             } else when (tab) {
-                AppTab.Info -> InfoScreen(onOpenBatteryUsage = { detail = Screen.BatteryUsage })
-                AppTab.Keyboard -> CategoryMenu(R.string.tab_keyboard, keyboardScreens.filter { it !in hiddenByRom }) { detail = it }
-                AppTab.Display -> CategoryMenu(R.string.tab_display, displayScreens.filter { it !in hiddenByRom }) { detail = it }
-                AppTab.System -> CategoryMenu(R.string.tab_system, systemScreens) { detail = it }
-                AppTab.Network -> CategoryMenu(R.string.tab_network, networkScreens) { detail = it }
+                AppTab.Info -> InfoScreen(scrolls.getValue(AppTab.Info), onOpenBatteryUsage = { detail = Screen.BatteryUsage })
+                AppTab.Keyboard -> CategoryMenu(R.string.tab_keyboard, scrolls.getValue(AppTab.Keyboard), keyboardScreens.filter { it !in hiddenByRom }) { detail = it }
+                AppTab.Display -> CategoryMenu(R.string.tab_display, scrolls.getValue(AppTab.Display), displayScreens.filter { it !in hiddenByRom }) { detail = it }
+                AppTab.System -> CategoryMenu(R.string.tab_system, scrolls.getValue(AppTab.System), systemScreens) { detail = it }
+                AppTab.Network -> CategoryMenu(R.string.tab_network, scrolls.getValue(AppTab.Network), networkScreens) { detail = it }
                 AppTab.Settings -> SettingsScreen(currentVersionName = BuildConfig.VERSION_NAME)
             }
         }
@@ -186,7 +189,6 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
         Screen.Zram -> ZramScreen(onBack)
         Screen.ZygiskDetach -> ZygiskDetachScreen(onBack)
         Screen.BatteryUsage -> BatteryUsageScreen(onBack)
-        Screen.BatteryMeter -> BatteryMeterScreen(onBack)
         Screen.AirplaneScheduler -> AirplaneSchedulerScreen(onBack)
         Screen.QrEnlarger -> QrEnlargerScreen(onBack, onOpenGestures = { onNavigate(Screen.Gestures) })
         Screen.Home -> Unit
@@ -194,11 +196,11 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
 }
 
 @Composable
-private fun CategoryMenu(@StringRes titleRes: Int, screens: List<Screen>, onNavigate: (Screen) -> Unit) {
+private fun CategoryMenu(@StringRes titleRes: Int, scrollState: ScrollState, screens: List<Screen>, onNavigate: (Screen) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

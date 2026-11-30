@@ -14,13 +14,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +47,7 @@ import kotlinx.coroutines.withContext
 private data class Row(val label: String, val value: String, val isLevel: Boolean = false)
 
 @Composable
-fun InfoScreen(onOpenBatteryUsage: () -> Unit) {
+fun InfoScreen(scrollState: ScrollState, onOpenBatteryUsage: () -> Unit) {
     val context = LocalContext.current
 
     var rootOk by remember { mutableStateOf<Boolean?>(null) }
@@ -71,7 +72,7 @@ fun InfoScreen(onOpenBatteryUsage: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -103,6 +104,8 @@ fun InfoScreen(onOpenBatteryUsage: () -> Unit) {
                     BatteryUsageEntryRow(onClick = onOpenBatteryUsage)
                 }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+            BatteryMeterSection()
         }
     }
 }

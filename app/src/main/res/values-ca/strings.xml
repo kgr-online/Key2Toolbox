@@ -805,7 +805,6 @@
 
     <!-- Battery Meter -->
     <string name="title_battery_meter">Mesurador de bateria</string>
-    <string name="subtitle_battery_meter">Potència, corrent, voltatge i temperatura en directe, amb notificació opcional</string>
     <string name="battery_meter_intro">Lectures en directe del mesurador de la bateria. Una potència negativa és el telèfon consumint de la bateria; positiva és energia entrant-hi. En carregar, és el que arriba a la cel·la, no el que lliura el carregador.</string>
     <string name="battery_meter_channel">Mesurador de bateria</string>
     <string name="battery_meter_charging">Carregant</string>

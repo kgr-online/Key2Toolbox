@@ -808,7 +808,6 @@
 
     <!-- Battery Meter -->
     <string name="title_battery_meter">Medidor de batería</string>
-    <string name="subtitle_battery_meter">Potencia, corriente, voltaje y temperatura en vivo, con notificación opcional</string>
     <string name="battery_meter_intro">Lecturas en vivo del medidor de la batería. Una potencia negativa es el teléfono consumiendo de la batería; positiva es energía entrando en ella. Al cargar, es lo que llega a la celda, no lo que entrega el cargador.</string>
     <string name="battery_meter_channel">Medidor de batería</string>
     <string name="battery_meter_charging">Cargando</string>

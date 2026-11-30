@@ -22,8 +22,8 @@ android {
         applicationId = "com.kgr.key2toolbox"
         minSdk = 28
         targetSdk = 34
-        versionCode = 49
-        versionName = "5.7.1"
+        versionCode = 50
+        versionName = "5.7.2"
     }
 
     signingConfigs {

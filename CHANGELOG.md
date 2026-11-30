@@ -4,6 +4,17 @@ All notable changes to Key2 Toolbox are documented here.
 
 ## [Unreleased]
 
+## [5.7.2] - 2026-11-30
+
+### Changed
+
+- **Battery meter moved into the Battery card of the Info tab** (power, charge state, current, energy, time to full, notification switch). The separate System screen is gone.
+- **Telemetry Block enrolls newly detected apps on its own** at boot, after an app is installed or removed, and hourly, like "Block all telemetry now". Apps you untick by hand stay out.
+
+### Fixed
+
+- Lists keep their scroll position when you go back from a section.
+
 ## [5.7.1] - 2026-11-30
 
 ### Added

@@ -801,7 +801,6 @@
     <string name="airplane_unskip">Überspringen rückgängig</string>
     <string name="airplane_delete">Löschen</string>
     <string name="title_battery_meter">Akkumessgerät</string>
-    <string name="subtitle_battery_meter">Live-Leistung, Strom, Spannung und Temperatur, mit optionaler Benachrichtigung</string>
     <string name="battery_meter_intro">Live-Messwerte der Akku-Messung. Eine negative Leistung bedeutet, dass das Telefon dem Akku Energie entnimmt; positiv heißt, dass Energie in ihn fließt. Beim Laden ist das, was die Zelle erreicht, nicht was das Ladegerät liefert.</string>
     <string name="battery_meter_channel">Akkumessgerät</string>
     <string name="battery_meter_charging">Lädt</string>

@@ -801,7 +801,6 @@
     <string name="airplane_unskip">Annuler l\'ignorance</string>
     <string name="airplane_delete">Supprimer</string>
     <string name="title_battery_meter">Mesure de batterie</string>
-    <string name="subtitle_battery_meter">Puissance, courant, tension et température en direct, avec notification facultative</string>
     <string name="battery_meter_intro">Mesures en direct de la jauge de batterie. Une puissance négative signifie que le téléphone puise dans la batterie ; positive, que de l\'énergie y entre. En charge, c\'est ce qui atteint la cellule, pas ce que fournit le chargeur.</string>
     <string name="battery_meter_channel">Mesure de batterie</string>
     <string name="battery_meter_charging">En charge</string>

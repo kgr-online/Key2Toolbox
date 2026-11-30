@@ -63,6 +63,7 @@ fun TelemetryScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             enabled = TelemetryController.isPersisted()
+            TelemetryController.syncFromDaemon(context) // apps the watchdog enrolled by itself
             totalApps = TelemetryController.totalAffectedApps()
             blockedApps = TelemetryController.totalBlockedApps()
             report = TelemetryController.blockReport()
