@@ -59,7 +59,6 @@ enum class AppTab(@StringRes val labelRes: Int, val icon: ImageVector) {
 val keyboardScreens = listOf(
     Screen.CtrlKey,
     Screen.KbdLight,
-    Screen.NavLock,
     Screen.PinKeyboard,
     Screen.PocketKeyboardLock,
     Screen.ImeBlock,
@@ -75,7 +74,7 @@ val displayScreens = listOf(
     Screen.CallProximitySleep,
     Screen.ExtraDim,
     Screen.Recents,
-    Screen.Toolbelt,
+    Screen.NavLock, // Navigation: holds the Toolbelt too
     Screen.Gestures,
     Screen.QrEnlarger
 )
@@ -122,7 +121,8 @@ fun HomeScreen() {
         withContext(Dispatchers.IO) { RomFeatures.deactivateDuplicates(context) }
     }
 
-    BackHandler(enabled = detail != null) { detail = null }
+    // The Toolbelt is opened from Navigation, so back returns there.
+    BackHandler(enabled = detail != null) { detail = if (detail == Screen.Toolbelt) Screen.NavLock else null }
 
     Scaffold(
         bottomBar = {
@@ -159,7 +159,7 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
     when (screen) {
         Screen.CtrlKey -> CtrlKeyScreen(onBack)
         Screen.KbdLight -> KbdLightScreen(onBack)
-        Screen.NavLock -> NavLockScreen(onBack)
+        Screen.NavLock -> NavLockScreen(onBack, onOpenToolbelt = { onNavigate(Screen.Toolbelt) })
         Screen.PinKeyboard -> PinKeyboardScreen(onBack)
         Screen.ImeBlock -> ImeBlockScreen(onBack)
         Screen.Calculator -> CalculatorScreen(onBack)
@@ -170,7 +170,7 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
         Screen.Dt2w -> Dt2wScreen(onBack)
         Screen.ExtraDim -> ExtraDimScreen(onBack)
         Screen.Recents -> RecentsScreen(onBack)
-        Screen.Toolbelt -> ToolbeltScreen(onBack)
+        Screen.Toolbelt -> ToolbeltScreen(onBack = { onNavigate(Screen.NavLock) })
         Screen.Gestures -> GesturesScreen(onBack)
         Screen.Wifi5g -> Wifi5gScreen(onBack)
         Screen.WirelessAdb -> WirelessAdbScreen(onBack)
@@ -212,7 +212,7 @@ private fun CategoryMenu(@StringRes titleRes: Int, scrollState: ScrollState, scr
 }
 
 @Composable
-private fun MenuEntry(screen: Screen, onClick: () -> Unit) {
+fun MenuEntry(screen: Screen, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

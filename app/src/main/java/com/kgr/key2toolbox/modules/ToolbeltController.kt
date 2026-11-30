@@ -46,6 +46,7 @@ object ToolbeltController {
         const val KEY_PER_APP_CONFIG = "toolbelt_per_app_config" // JSON map of per-app color/visibility overrides
     const val KEY_BELT_KEEP_APPS = "toolbelt_belt_keep_apps"       // packages where the belt ignores fullscreen auto-hide
     const val KEY_PRIVACY_INDICATOR_OFF = "toolbelt_privacy_indicator_off" // suppress the location privacy icon
+    const val KEY_PRIVACY_CAMMIC_OFF = "toolbelt_privacy_cammic_off"       // suppress the camera / microphone chip
 
     // device_config knob for the status-bar location icon. When an app reads
     // location while a fullscreen app is foreground, the system forces a transient
@@ -55,6 +56,9 @@ object ToolbeltController {
     private const val INDICATOR_TARGET = "/data/adb/service.d/$INDICATOR_SCRIPT"
     private const val DC_PRIVACY_NS = "privacy"
     private const val DC_LOCATION_INDICATOR = "location_indicators_enabled"
+    private const val DC_CAMMIC_INDICATOR = "camera_mic_icons_enabled"
+    private const val CAMMIC_SCRIPT = "privacy_flag_off_template.sh"
+    private const val CAMMIC_TARGET = "/data/adb/service.d/cammic_indicator_off.sh"
 
     // --- Settings.Global mirror (read by the launcher hook, written with root) ---
     const val GLOBAL_ACTIVE = "key2_toolbelt_active"       // 1 = replace the nav bar
@@ -316,6 +320,32 @@ object ToolbeltController {
 
     /** Whether the boot script that re-applies the suppression is installed. */
     fun isIndicatorScriptInstalled(): Boolean = AssetInstaller.fileExists(INDICATOR_TARGET)
+
+    // --- camera / microphone privacy chip suppression --------------------
+    // Same mechanism as the location icon, other flag: SystemUI reads privacy/camera_mic_icons_enabled (default on)
+    // to decide whether to draw the green dot and the chip. Both go away with it, and so does the visual cue that an
+    // app is using the camera or microphone.
+
+    fun isCamMicIndicatorOff(sp: SharedPreferences): Boolean = sp.getBoolean(KEY_PRIVACY_CAMMIC_OFF, false)
+
+    fun isCamMicScriptInstalled(): Boolean = AssetInstaller.fileExists(CAMMIC_TARGET)
+
+    /** Live flag. An unset flag means the default (indicators on), so `null` from the shell is reported as true. */
+    fun readCamMicIndicatorEnabled(): Boolean =
+        parseFlag(RootShell.run("device_config get $DC_PRIVACY_NS $DC_CAMMIC_INDICATOR").outString) ?: true
+
+    /** Turns the camera / microphone chip off (or back on, by deleting the flag so the default applies). Returns the live value. */
+    fun applyCamMicIndicator(context: Context, suppress: Boolean): Boolean {
+        prefs(context).edit().putBoolean(KEY_PRIVACY_CAMMIC_OFF, suppress).apply()
+        val cmd = if (suppress)
+            "device_config set_sync_disabled_for_tests persistent; device_config put $DC_PRIVACY_NS $DC_CAMMIC_INDICATOR false"
+        else "device_config delete $DC_PRIVACY_NS $DC_CAMMIC_INDICATOR"
+        RootShell.run(cmd)
+        if (suppress) AssetInstaller.installFromAsset(context, CAMMIC_SCRIPT, CAMMIC_TARGET) {
+            it.replace("__SELF__", CAMMIC_TARGET).replace("__FLAG__", DC_CAMMIC_INDICATOR)
+        } else AssetInstaller.removeFile(CAMMIC_TARGET)
+        return readCamMicIndicatorEnabled()
+    }
 
     /** The live value of the location-indicator flag, read with root. `null` = couldn't read. */
     fun readLocationIndicatorEnabled(): Boolean? =

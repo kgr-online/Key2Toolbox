@@ -592,6 +592,8 @@
     <string name="toolbelt_restart_systemui">Reiniciar el launcher</string>
     <string name="toolbelt_privacy_indicator">Ocultar el icono de privacidad de ubicación</string>
     <string name="toolbelt_privacy_indicator_hint">Cada vez que una app lee tu ubicación, Android vuelve a forzar brevemente la barra de navegación sobre la app a pantalla completa para mostrar el icono de ubicación en la barra de estado. Esto desactiva ese icono en todo el sistema (device_config privacy location_indicators_enabled = false) y congela la sincronización de flags para que sobreviva a un reinicio. Concesiones: pierdes el aviso visual de que una app está usando el GPS, y ningún otro flag de device_config se actualizará desde el servidor. Los iconos de micrófono y cámara no se ven afectados. Necesita root.</string>
+    <string name="toolbelt_privacy_cammic">Suprimir el chip de cámara y micrófono</string>
+    <string name="toolbelt_privacy_cammic_hint">Apaga el punto verde y el chip que Android muestra mientras una app usa la cámara o el micrófono (device_config privacy camera_mic_icons_enabled = false) y congela la sincronización de flags para que sobreviva a un reinicio. Contrapartida: pierdes el aviso visual de que algo está grabando, así que úsalo solo si lo vigilas por tu cuenta. El icono de ubicación tiene su propio interruptor arriba.</string>
     <string name="toolbelt_debug_hint">¿La barra de navegación no se oculta después de activarlo? Ejecuta: adb logcat | grep Key2Toolbox-Xposed y cada hook registra si se ha enganchado. Los nombres de clase del launcher pueden cambiar entre versiones de LineageOS; hace falta reiniciar el launcher para que la barra de navegación se recoloque.</string>
     <string name="toolbelt_per_app_visibility_title">Cuando la app está a pantalla completa</string>
     <string name="toolbelt_per_app_vis_default">Usar el ajuste global</string>
@@ -789,7 +791,6 @@
     <string name="title_qr_enlarger">Ampliador QR y Aztec</string>
     <string name="subtitle_qr_enlarger">Detecta y muestra códigos QR a pantalla completa al brillo máximo</string>
     <string name="qr_enlarger_desc">Escanea la pantalla actual buscando códigos QR o Aztec (por ejemplo en billetes de tren, tarjetas de embarque, etc.), los amplía a pantalla completa sobre un fondo blanco puro al 100% de brillo y desactiva temporalmente el Atenuado adicional. Al tocar la pantalla o pulsar cualquier tecla física, se cierra y se restablecen los ajustes anteriores.</string>
-    <string name="qr_enlarger_test_button">Probar ahora</string>
     <string name="qr_enlarger_trigger_title">Cómo activarlo</string>
     <string name="qr_enlarger_trigger_desc">Asígnalo a un deslizamiento o pulsación larga de borde en Gestos.</string>
 

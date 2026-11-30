@@ -590,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Reinicia el launcher</string>
     <string name="toolbelt_privacy_indicator">Amaga la icona de privadesa d\'ubicació</string>
     <string name="toolbelt_privacy_indicator_hint">Cada cop que una app llegeix la teva ubicació, Android torna a forçar breument la barra de navegació sobre l\'app a pantalla completa per mostrar la icona d\'ubicació a la barra d\'estat. Això desactiva aquesta icona a tot el sistema (device_config privacy location_indicators_enabled = false) i congela la sincronització de flags perquè sobrevisqui a un reinici. Compromisos: perds l\'avís visual que una app està usant el GPS, i cap altre flag de device_config s\'actualitzarà des del servidor. Les icones de micròfon i càmera no es veuen afectades. Cal root.</string>
+    <string name="toolbelt_privacy_cammic">Suprimeix el xip de càmera i micròfon</string>
+    <string name="toolbelt_privacy_cammic_hint">Apaga el punt verd i el xip que Android mostra mentre una app fa servir la càmera o el micròfon (device_config privacy camera_mic_icons_enabled = false) i congela la sincronització de flags perquè sobrevisqui a un reinici. Contrapartida: perds l\'avís visual que alguna cosa està gravant, així que fes-lo servir només si ho vigiles pel teu compte. La icona d\'ubicació té el seu propi interruptor a dalt.</string>
     <string name="toolbelt_debug_hint">La barra de navegació no s\'amaga després d\'activar-ho? Executa: adb logcat | grep Key2Toolbox-Xposed i cada hook registra si s\'ha enganxat. Els noms de classe del launcher poden canviar entre versions de LineageOS; cal reiniciar el launcher perquè la barra de navegació es torni a col·locar.</string>
     <string name="settings_import_script_modules_restored"> També restaurats i aplicats en directe: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -786,7 +788,6 @@
     <string name="title_qr_enlarger">Ampliador QR i Aztec</string>
     <string name="subtitle_qr_enlarger">Detecta i mostra codis QR a pantalla completa a la màxima brillantor</string>
     <string name="qr_enlarger_desc">Escaneja la pantalla actual cercant codis QR o Aztec (per exemple a bitllets de tren, targetes d\'embarcament, etc.), els amplia a pantalla completa sobre un fons blanc pur al 100% de brillantor i desactiva temporalment l\'Atenuació addicional. En tocar la pantalla o prémer qualsevol tecla física, es tanca i es restableixen els paràmetres anteriors.</string>
-    <string name="qr_enlarger_test_button">Provar ara</string>
     <string name="qr_enlarger_trigger_title">Com activar-lo</string>
     <string name="qr_enlarger_trigger_desc">Assigna\'l a un lliscament o pulsació llarga de vora a Gestos.</string>
 

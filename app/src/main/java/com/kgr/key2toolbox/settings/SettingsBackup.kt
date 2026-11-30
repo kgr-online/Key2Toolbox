@@ -139,7 +139,8 @@ object SettingsBackup {
         ToolbeltController.KEY_BELT_KEEP_APPS to BackupModule.TOOLBELT,
         TelemetryController.KEY_BLOCKED_PACKAGES to BackupModule.TELEMETRY,
         TelemetryController.KEY_EXCLUDED_PACKAGES to BackupModule.TELEMETRY,
-        ToolbeltController.KEY_PRIVACY_INDICATOR_OFF to BackupModule.TOOLBELT
+        ToolbeltController.KEY_PRIVACY_INDICATOR_OFF to BackupModule.TOOLBELT,
+        ToolbeltController.KEY_PRIVACY_CAMMIC_OFF to BackupModule.TOOLBELT
     ) + GestureSettings.allKeys().associateWith { BackupModule.GESTURES }
 
     private const val KEY2TWEAKS_PREFS = "key2tweaks"
@@ -361,6 +362,14 @@ object SettingsBackup {
                     ToolbeltController.applyLocationIndicator(context, off)
                 } catch (e: Exception) {
                     // best-effort; don't fail the import over it
+                }
+            }
+            if (BackupModule.TOOLBELT in modules && key2tweaksJson.has(ToolbeltController.KEY_PRIVACY_CAMMIC_OFF)) {
+                try {
+                    val off = context.getSharedPreferences(KEY2TWEAKS_PREFS, Context.MODE_PRIVATE)
+                        .getBoolean(ToolbeltController.KEY_PRIVACY_CAMMIC_OFF, false)
+                    ToolbeltController.applyCamMicIndicator(context, off)
+                } catch (e: Exception) {
                 }
             }
         }

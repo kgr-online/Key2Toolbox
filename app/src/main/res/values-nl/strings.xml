@@ -590,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Launcher herstarten</string>
     <string name="toolbelt_privacy_indicator">Het privacypictogram voor locatie onderdrukken</string>
     <string name="toolbelt_privacy_indicator_hint">Elke keer dat een app je locatie opvraagt, dwingt Android de navigatiebalk kort terug boven de huidige schermvullende app om het locatiepictogram in de statusbalk te tonen. Dit schakelt dat pictogram systeembreed uit (device_config privacy location_indicators_enabled = false) en bevriest de flag-synchronisatie zodat het een herstart overleeft. Nadelen: je verliest de visuele aanwijzing dat een app gps gebruikt, en geen enkele andere device_config-flag wordt nog vanaf de server bijgewerkt. De microfoon- en camerapictogrammen worden niet beïnvloed. Vereist root.</string>
+    <string name="toolbelt_privacy_cammic">Camera- en microfoonchip verbergen</string>
+    <string name="toolbelt_privacy_cammic_hint">Zet de groene stip en de chip uit die Android toont terwijl een app de camera of microfoon gebruikt (device_config privacy camera_mic_icons_enabled = false) en bevriest de feature-flagsynchronisatie zodat het een herstart overleeft. Nadeel: je verliest de zichtbare waarschuwing dat iets opneemt; gebruik het alleen als je dat zelf in de gaten houdt. Het locatiepictogram heeft hierboven een eigen schakelaar.</string>
     <string name="toolbelt_debug_hint">Verdwijnt de navigatiebalk niet na inschakelen? Voer uit: adb logcat | grep Key2Toolbox-Xposed en elke hook logt of hij is aangehaakt. De klassennamen van de launcher kunnen verschillen tussen LineageOS-builds; een herstart van de launcher is nodig om de navigatiebalk opnieuw in te delen.</string>
     <string name="settings_import_script_modules_restored"> Ook hersteld en live toegepast: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -786,7 +788,6 @@
     <string name="title_qr_enlarger">QR-/Aztec-vergroter</string>
     <string name="subtitle_qr_enlarger">Barcodes herkennen en op volledig scherm tonen met maximale helderheid</string>
     <string name="qr_enlarger_desc">Zoekt op het huidige scherm naar QR- of Aztec-codes (bijv. treinkaartjes, instapkaarten, klantenkaarten), toont ze vergroot op een zuiver witte achtergrond met 100% helderheid en schakelt Extra Dim tijdelijk uit. Tikken of op een fysieke toets drukken sluit de weergave en herstelt je vorige weergave-instellingen.</string>
-    <string name="qr_enlarger_test_button">Nu testen</string>
     <string name="qr_enlarger_trigger_title">Hoe te activeren</string>
     <string name="qr_enlarger_trigger_desc">Wijs het toe aan een veegbeweging of lang indrukken aan de rand in Gebaren.</string>
     <string name="title_airplane_scheduler">Vliegtuigmodus-planner</string>

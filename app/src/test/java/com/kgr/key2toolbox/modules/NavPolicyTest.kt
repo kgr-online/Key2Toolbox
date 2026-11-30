@@ -13,9 +13,12 @@ class NavPolicyTest {
         assertTrue(s.blocker); assertEquals(true, s.navbar); assertEquals(2, s.navMode); assertEquals(true, s.hintHidden)
     }
 
-    @Test fun beltHiddenFreesKeysAndBarButKeepsGestures() {
-        val s = NavPolicy.desired(beltOn = true, beltShown = false, mode = Mode.THREE_BUTTON)!!
-        assertFalse(s.blocker); assertEquals(false, s.navbar); assertEquals(2, s.navMode); assertEquals(true, s.hintHidden)
+    @Test fun beltHiddenOnlyFreesTheKeys() {
+        val shown = NavPolicy.desired(beltOn = true, beltShown = true, mode = Mode.THREE_BUTTON)!!
+        val hidden = NavPolicy.desired(beltOn = true, beltShown = false, mode = Mode.THREE_BUTTON)!!
+        assertFalse(hidden.blocker)
+        // Everything but the blocker is identical: changing bar, mode or hint restarts the launcher.
+        assertEquals(shown.copy(blocker = false), hidden)
     }
 
     @Test fun beltOffFollowsTheChosenMode() {
@@ -38,6 +41,13 @@ class NavPolicyTest {
         assertTrue(NavPolicy.persistsBlocker(false, Mode.GESTURES))
         assertFalse(NavPolicy.persistsBlocker(false, Mode.PHYSICAL))
         assertFalse(NavPolicy.persistsBlocker(false, Mode.SYSTEM))
+    }
+
+    @Test fun keysAreLitOnlyWhenActiveUnderTheBar() {
+        assertTrue(NavPolicy.buttonLight(NavPolicy.desired(true, false, Mode.SYSTEM)))   // belt hidden, bar on, keys free
+        assertFalse(NavPolicy.buttonLight(NavPolicy.desired(true, true, Mode.SYSTEM)))   // belt up: keys blocked
+        assertFalse(NavPolicy.buttonLight(NavPolicy.desired(false, false, Mode.PHYSICAL))) // bar off: the ROM lights them
+        assertFalse(NavPolicy.buttonLight(NavPolicy.desired(false, false, Mode.SYSTEM)))   // not ours to manage
     }
 
     @Test fun unknownIdFallsBackToSystem() = assertEquals(Mode.SYSTEM, Mode.fromId(99))

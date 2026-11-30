@@ -4,6 +4,24 @@ All notable changes to Key2 Toolbox are documented here.
 
 ## [Unreleased]
 
+## [5.8] - 2026-11-30
+
+### Added
+
+- **Navigation (Display tab), replacing Keyboard Nav Lock, and holding the Toolbelt.** With the Toolbelt on, its visibility drives the rest: while it shows, the capacitive keys are blocked, the on-screen bar and gesture navigation are on and the gesture hint is hidden; while it is hidden (fullscreen apps, lockscreen) the keys work again. With it off, pick Leave to the system, Physical keys, Gestures or Three buttons. Your own bar, mode and hint are restored when you leave a mode or the service stops. Root.
+- **Capacitive keys light up again while they are active under the on-screen bar** (the ROM forces their light off whenever that bar is on).
+- **Suppress the camera and microphone chip** (Toolbelt screen), next to the location one.
+
+### Changed
+
+- System back gesture under a side strip is off by default.
+- QR / Aztec Enlarger: removed the "Test now" card.
+- The bar, mode and hint never follow fullscreen: each change makes Launcher3 restart.
+
+### Removed
+
+- The keyboard Nav Lock modes (block while typing, double-tap Back, Disable ALWAYS).
+
 ## [5.7.2] - 2026-11-30
 
 ### Changed

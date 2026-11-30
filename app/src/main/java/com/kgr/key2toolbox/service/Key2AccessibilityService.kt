@@ -135,6 +135,7 @@ class Key2AccessibilityService : AccessibilityService() {
 
         private const val LONG_PRESS_MS = 350L
         private const val NAV_POLICY_DELAY_MS = 1200L
+        private const val BUTTON_LED = "/sys/class/leds/button-backlight/brightness"
 
         /**
          * BB physical-keyboard suggestion strip renders as its own short
@@ -663,6 +664,9 @@ class Key2AccessibilityService : AccessibilityService() {
             if (ToolbeltController.isPrivacyIndicatorOff(prefs ?: return@execute) &&
                 !ToolbeltController.isIndicatorScriptInstalled()
             ) ToolbeltController.applyLocationIndicator(this, true)
+            if (ToolbeltController.isCamMicIndicatorOff(prefs ?: return@execute) &&
+                !ToolbeltController.isCamMicScriptInstalled()
+            ) ToolbeltController.applyCamMicIndicator(this, true)
             mainHandler.post { refreshToolbelt(rebuild = true) }
         }
 
@@ -680,11 +684,13 @@ class Key2AccessibilityService : AccessibilityService() {
                     // sitting in front of the lock screen on wake.
                     RecentsOverlays.hide(animate = false)
                     GestureStripsController.hide()
+                    setButtonLight(false) // a light we turned on would stay lit with the screen off
                     return
                 }
                 // Edge strips: rebuilt once the screen is on and the keyguard is gone (a no-op while locked).
                 GestureStripsController.reconcile(this@Key2AccessibilityService)
                 scheduleWakeReconcile()
+                mainHandler.post { reconcileNav() } // relights the keys if they are active under the bar
             }
         }
         val filter = IntentFilter().apply {
@@ -1239,6 +1245,15 @@ class Key2AccessibilityService : AccessibilityService() {
 
     private fun desiredNavDisabled(): Boolean = navState()?.blocker ?: false
 
+    @Volatile private var buttonLightOn = false
+
+    /** Drives the capacitive keys' backlight directly (see [NavPolicy.buttonLight]); a sysfs write, cheap. */
+    private fun setButtonLight(on: Boolean) {
+        if (on == buttonLightOn) return
+        buttonLightOn = on
+        worker.execute { RootShell.run("echo ${if (on) 255 else 0} > $BUTTON_LED 2>/dev/null") }
+    }
+
     @Volatile private var navPolicyPending: NavPolicy.State? = null
     @Volatile private var navPolicyStarted = false
     private val navPolicyRunnable = Runnable {
@@ -1247,9 +1262,9 @@ class Key2AccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Compute and apply the navigation state. The capacitive-key blocker (a sysfs write) follows at once; the bar,
-     * mode and hint go through a short debounce, because each change makes the launcher's Taskbar rebuild itself and
-     * a fullscreen video flipping in and out must not make it flicker (or hit the old rebuild-loop crash).
+     * Compute and apply the navigation state. The capacitive-key blocker (a sysfs write) follows at once. The bar,
+     * mode and hint only change when the Toolbelt is switched on or off or a mode is picked (see [NavPolicy]: they
+     * ignore fullscreen), and go through a short debounce, because each change makes Launcher3 exit and restart.
      */
     private fun reconcileNav() {
         val st = navState()
@@ -1258,9 +1273,13 @@ class Key2AccessibilityService : AccessibilityService() {
             Log.d("Key2Toolbox", "reconcileNav: desired=$desired, currentCache=$navDisabled, imeActive=$imeActive")
             applyNavDisabled(desired)
         }
-        if (!navPolicyStarted || st != navPolicyPending) {
+        val interactive = (getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
+        setButtonLight(NavPolicy.buttonLight(st) && interactive)
+        // Only a change of the slow fields (bar, mode, hint) is worth a root round trip; the blocker was handled above.
+        val slow = st?.copy(blocker = false)
+        if (!navPolicyStarted || slow != navPolicyPending) {
             navPolicyStarted = true
-            navPolicyPending = st
+            navPolicyPending = slow
             mainHandler.removeCallbacks(navPolicyRunnable)
             mainHandler.postDelayed(navPolicyRunnable, NAV_POLICY_DELAY_MS)
         }
@@ -1708,6 +1727,7 @@ class Key2AccessibilityService : AccessibilityService() {
         SystemBackGesture.restoreAll(this) // never leave the system back gesture off with no strip to replace it
         writeNodeBlocking(true) // never leave nav buttons dead
         NavController.apply(this, null) // hand the bar, mode and hint back to the user
+        setButtonLight(false)
         restoreImeBlock()       // never leave the soft keyboard globally suppressed
         teardownToolbelt()      // never leave the real nav bar hidden with no belt to replace it
         return super.onUnbind(intent)

@@ -590,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Riavvia il launcher</string>
     <string name="toolbelt_privacy_indicator">Nascondi l\'icona di privacy della posizione</string>
     <string name="toolbelt_privacy_indicator_hint">Ogni volta che un\'app legge la tua posizione, Android riporta brevemente la barra di navigazione sopra l\'app a schermo intero per mostrare l\'icona della posizione nella barra di stato. Questo disattiva quell\'icona a livello di sistema (device_config privacy location_indicators_enabled = false) e congela la sincronizzazione dei flag perché sopravviva a un riavvio. Compromessi: perdi l\'indizio visivo che un\'app sta usando il GPS, e nessun altro flag device_config verrà aggiornato dal server. Le icone di microfono e fotocamera non sono interessate. Richiede il root.</string>
+    <string name="toolbelt_privacy_cammic">Nascondi il chip di fotocamera e microfono</string>
+    <string name="toolbelt_privacy_cammic_hint">Spegne il punto verde e il chip che Android mostra mentre un\'app usa fotocamera o microfono (device_config privacy camera_mic_icons_enabled = false) e blocca la sincronizzazione dei flag perché resista a un riavvio. Contropartita: perdi l\'avviso visivo che qualcosa sta registrando, quindi usalo solo se lo controlli tu. L\'icona di posizione ha il suo interruttore qui sopra.</string>
     <string name="toolbelt_debug_hint">La barra di navigazione non si nasconde dopo l\'attivazione? Esegui: adb logcat | grep Key2Toolbox-Xposed e ogni hook registra se si è agganciato. I nomi delle classi del launcher possono cambiare tra le build di LineageOS; serve un riavvio del launcher perché la barra di navigazione venga riposizionata.</string>
     <string name="settings_import_script_modules_restored"> Ripristinati e applicati in tempo reale anche: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -786,7 +788,6 @@
     <string name="title_qr_enlarger">Ingranditore QR / Aztec</string>
     <string name="subtitle_qr_enlarger">Rileva i codici a barre e li mostra a schermo intero alla massima luminosità</string>
     <string name="qr_enlarger_desc">Cerca codici QR o Aztec sullo schermo (ad es. biglietti del treno, carte d\'imbarco, tessere fedeltà), li mostra ingranditi su uno sfondo bianco puro al 100% di luminosità e disattiva temporaneamente Extra Dim. Toccando lo schermo o premendo un tasto fisico la vista si chiude e le impostazioni di visualizzazione precedenti vengono ripristinate.</string>
-    <string name="qr_enlarger_test_button">Prova ora</string>
     <string name="qr_enlarger_trigger_title">Come attivarlo</string>
     <string name="qr_enlarger_trigger_desc">Assegnalo a uno swipe o a una pressione prolungata sul bordo in Gesti.</string>
     <string name="title_airplane_scheduler">Pianificatore modalità aereo</string>

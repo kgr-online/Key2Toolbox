@@ -29,13 +29,16 @@ object NavPolicy {
 
     /**
      * Toolbelt on and showing: it IS the navigation, so the keys are blocked, the real bar is on (the launcher hook
-     * borrows its inset for the belt), gestures on, hint hidden. Toolbelt on but hidden (fullscreen, lockscreen): the
-     * bar and the blocker go off so the keys work and nothing pops over the app; gestures and hint stay.
+     * borrows its inset for the belt), gestures on, hint hidden. Toolbelt on but hidden (fullscreen, lockscreen): only
+     * the blocker goes off, so the keys work. The bar, mode and hint must NOT follow the belt's visibility: every
+     * change of them makes Launcher3 exit and restart (measured on the KEY2: 16 restarts in 9 minutes of switching
+     * between fullscreen and normal apps, with a flash of Recents and a frozen screen), while the blocker is a sysfs
+     * write with no side effect.
      * Toolbelt off: the chosen [Mode]; [Mode.SYSTEM] returns null (everything restored).
      */
     fun desired(beltOn: Boolean, beltShown: Boolean, mode: Mode): State? = when {
         beltOn && beltShown -> State(blocker = true, navbar = true, navMode = 2, hintHidden = true)
-        beltOn -> State(blocker = false, navbar = false, navMode = 2, hintHidden = true)
+        beltOn -> State(blocker = false, navbar = true, navMode = 2, hintHidden = true)
         else -> when (mode) {
             Mode.SYSTEM -> null
             Mode.PHYSICAL -> State(blocker = false, navbar = false, navMode = 0, hintHidden = null)
@@ -43,6 +46,13 @@ object NavPolicy {
             Mode.THREE_BUTTON -> State(blocker = true, navbar = true, navMode = 0, hintHidden = null)
         }
     }
+
+    /**
+     * Whether we must light the capacitive keys ourselves. The ROM's PowerManagerService forces the button light off
+     * while the on-screen bar (force_show_navbar) is on, so keys that are active under that bar would stay dark.
+     * With the bar off the ROM lights them as usual, so we stay out of it.
+     */
+    fun buttonLight(state: State?): Boolean = state != null && !state.blocker && state.navbar == true
 
     /** True when the keys stay blocked in the steady state, so the boot script should keep them off before the app runs. */
     fun persistsBlocker(beltOn: Boolean, mode: Mode): Boolean = desired(beltOn, true, mode)?.blocker == true

@@ -33,7 +33,7 @@ import com.kgr.key2toolbox.service.isKey2AccessibilityServiceEnabled
  * choose here); with it off, one of the modes below applies. The service reads [NavController.KEY_MODE].
  */
 @Composable
-fun NavLockScreen(onBack: () -> Unit) {
+fun NavLockScreen(onBack: () -> Unit, onOpenToolbelt: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember {
         context.getSharedPreferences(Key2AccessibilityService.PREFS, Context.MODE_PRIVATE)
@@ -48,6 +48,9 @@ fun NavLockScreen(onBack: () -> Unit) {
         AccessibilityServiceBanner(serviceEnabled)
 
         Text(stringResource(R.string.nav_lock_intro), style = MaterialTheme.typography.bodySmall)
+
+        // The Toolbelt lives under Navigation: it is what the rest of this screen follows.
+        MenuEntry(Screen.Toolbelt, onOpenToolbelt)
 
         if (beltOn) {
             Text(stringResource(R.string.nav_policy_belt_on), style = MaterialTheme.typography.bodyMedium)

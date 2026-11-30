@@ -623,6 +623,8 @@
     <string name="toolbelt_restart_systemui">Restart launcher</string>
     <string name="toolbelt_privacy_indicator">Suppress the location privacy icon</string>
     <string name="toolbelt_privacy_indicator_hint">Every time an app reads your location, Android briefly forces the navigation bar back on top of the current fullscreen app to show the status-bar location icon. This turns that icon off system-wide (device_config privacy location_indicators_enabled = false) and freezes feature-flag sync so it survives a reboot. Trade-offs: you lose the visual cue that an app is using GPS, and no other device_config flag will update from the server. The microphone and camera indicators are not affected. Needs root.</string>
+    <string name="toolbelt_privacy_cammic">Suppress the camera and microphone chip</string>
+    <string name="toolbelt_privacy_cammic_hint">Turns off the green dot and the chip Android shows while an app uses the camera or microphone (device_config privacy camera_mic_icons_enabled = false), and freezes feature-flag sync so it survives a reboot. Trade-off: you lose the visual warning that something is recording, so only use it if you check that yourself. The location icon has its own switch above.</string>
     <string name="toolbelt_debug_hint">Nav bar not hiding after enabling? Run: adb logcat | grep Key2Toolbox-Xposed and each hook logs whether it attached. Launcher class names can drift between LineageOS builds; a launcher restart is needed for the nav bar to relayout.</string>
     <string name="toolbelt_per_app_visibility_title">When the app is fullscreen</string>
     <string name="toolbelt_per_app_vis_default">Use the global setting</string>
@@ -798,7 +800,6 @@
     <string name="title_qr_enlarger">QR / Aztec Enlarger</string>
     <string name="subtitle_qr_enlarger">Detect and display barcodes fullscreen at maximum brightness</string>
     <string name="qr_enlarger_desc">Scans the current screen for QR or Aztec codes (e.g. train tickets, boarding passes, store cards), displays them maximized on a pure white canvas at 100% brightness, and temporarily disables Extra Dim. Tapping or pressing any physical key dismisses the overlay and restores your previous display settings.</string>
-    <string name="qr_enlarger_test_button">Test now</string>
     <string name="qr_enlarger_trigger_title">How to trigger</string>
     <string name="qr_enlarger_trigger_desc">Assign it to an edge swipe or hold in Gestures.</string>
 

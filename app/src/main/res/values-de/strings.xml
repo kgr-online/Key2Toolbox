@@ -590,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Launcher neu starten</string>
     <string name="toolbelt_privacy_indicator">Standort-Datenschutzsymbol unterdrücken</string>
     <string name="toolbelt_privacy_indicator_hint">Jedes Mal, wenn eine App deinen Standort abruft, blendet Android die Navigationsleiste kurz wieder über der aktuellen Vollbild-App ein, um das Standortsymbol in der Statusleiste zu zeigen. Dies schaltet dieses Symbol systemweit aus (device_config privacy location_indicators_enabled = false) und friert die Flag-Synchronisierung ein, damit es einen Neustart übersteht. Kompromisse: Du verlierst den visuellen Hinweis, dass eine App GPS nutzt, und kein anderes device_config-Flag wird mehr vom Server aktualisiert. Die Mikrofon- und Kamerasymbole sind nicht betroffen. Benötigt Root.</string>
+    <string name="toolbelt_privacy_cammic">Kamera- und Mikrofon-Chip ausblenden</string>
+    <string name="toolbelt_privacy_cammic_hint">Schaltet den grünen Punkt und den Chip aus, die Android anzeigt, während eine App Kamera oder Mikrofon nutzt (device_config privacy camera_mic_icons_enabled = false), und friert die Feature-Flag-Synchronisierung ein, damit es einen Neustart übersteht. Nachteil: Du verlierst den sichtbaren Hinweis, dass etwas aufnimmt; nutze es nur, wenn du das selbst im Blick behältst. Das Standortsymbol hat oben einen eigenen Schalter.</string>
     <string name="toolbelt_debug_hint">Navigationsleiste wird nach dem Aktivieren nicht ausgeblendet? Führe aus: adb logcat | grep Key2Toolbox-Xposed - jeder Hook protokolliert, ob er sich eingehängt hat. Die Klassennamen des Launchers können sich zwischen LineageOS-Builds ändern; ein Launcher-Neustart ist nötig, damit die Navigationsleiste neu angeordnet wird.</string>
     <string name="settings_import_script_modules_restored"> Ebenfalls wiederhergestellt und live angewendet: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -786,7 +788,6 @@
     <string name="title_qr_enlarger">QR-/Aztec-Vergrößerer</string>
     <string name="subtitle_qr_enlarger">Barcodes erkennen und mit maximaler Helligkeit im Vollbild anzeigen</string>
     <string name="qr_enlarger_desc">Sucht auf dem aktuellen Bildschirm nach QR- oder Aztec-Codes (z. B. Bahntickets, Bordkarten, Kundenkarten), zeigt sie maximiert auf reinweißem Hintergrund mit 100 % Helligkeit an und deaktiviert vorübergehend Extra Dim. Ein Tippen oder eine beliebige physische Taste schließt die Ansicht und stellt die vorherigen Anzeigeeinstellungen wieder her.</string>
-    <string name="qr_enlarger_test_button">Jetzt testen</string>
     <string name="qr_enlarger_trigger_title">So wird es ausgelöst</string>
     <string name="qr_enlarger_trigger_desc">Weise es unter Gesten einer Randwischgeste oder einem langen Halten am Rand zu.</string>
     <string name="title_airplane_scheduler">Flugmodus-Zeitplan</string>
