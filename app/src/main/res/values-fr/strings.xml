@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Touche Devise ou Convenience remappée en Ctrl</string>
     <string name="title_kbd_light">Rétroéclairage clavier adaptatif</string>
     <string name="subtitle_kbd_light">Assombrissement auto selon la luminosité de l\'écran</string>
-    <string name="title_nav_lock">Verrouillage de navigation clavier</string>
-    <string name="subtitle_nav_lock">Empêche les appuis de navigation accidentels</string>
+    <string name="title_nav_lock">Navigation</string>
+    <string name="subtitle_nav_lock">Touches, barre et gestes</string>
     <string name="title_pin_keyboard">Code PIN de verrouillage sur le clavier</string>
     <string name="subtitle_pin_keyboard">Saisissez votre code PIN sur les touches physiques</string>
     <string name="title_ime_block">Blocage clavier par appli</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Rétroéclairage du clavier activé. Persisté : %1$s.</string>
     <string name="status_kbd_light_disabled">Rétroéclairage du clavier désactivé. Persisté : %1$s.</string>
     <string name="desc_pin_keyboard">Saisissez votre code PIN de verrouillage sur le clavier physique. Les chiffres suivent la disposition d\'un clavier téléphonique : W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Entrée valide, Retour arrière supprime. Root non nécessaire - utilise uniquement le service d\'accessibilité.</string>
-    <string name="nav_lock_intro">Empêche les appuis accidentels sur Retour / Accueil / Récents pendant que le clavier est affiché. Choisissez un mode ci-dessous.</string>
-    <string name="nav_lock_toggle">Verrouillage de navigation clavier</string>
-    <string name="nav_lock_gesture_desc">Double-tap sur Retour (garder le bouton) : pendant la saisie, un simple appui sur Retour est ignoré - seul un double appui l\'active. Seul Retour fonctionne ainsi ; Android ne permet pas à une appli de bloquer Accueil/Récents. Désactivé = les trois boutons sont entièrement désactivés pendant la saisie (nécessite le root).</string>
-    <string name="nav_lock_gesture_toggle">Double-tap sur Retour</string>
-    <string name="nav_lock_always_off_desc">Désactiver les boutons de navigation TOUJOURS : garde Retour / Accueil / Récents désactivés en permanence, pas seulement pendant la saisie. Naviguez avec des gestes à la place. Prend le pas sur les modes ci-dessus ; désactivez pour restaurer les boutons. Nécessite le root.</string>
-    <string name="nav_lock_always_off_toggle">Désactiver TOUJOURS</string>
+    <string name="nav_lock_intro">Choisit comment vous naviguez. Avec la Toolbelt activée, c\'est automatique ; sans elle, choisissez un mode ci-dessous.</string>
+    <string name="nav_policy_belt_on">La Toolbelt est activée, la navigation la suit. Tant qu\'elle est affichée : touches capacitives bloquées, barre à l\'écran activée, navigation par gestes activée, son indice masqué. Tant qu\'elle est masquée (applis en plein écran, écran de verrouillage) : les touches refonctionnent et la barre à l\'écran disparaît.</string>
+    <string name="nav_policy_mode_head">Sans la Toolbelt</string>
+    <string name="nav_policy_mode_system">Laisser au système</string>
+    <string name="nav_policy_mode_system_desc">Toolbox ne change rien.</string>
+    <string name="nav_policy_mode_physical">Touches physiques</string>
+    <string name="nav_policy_mode_physical_desc">Les touches capacitives fonctionnent ; ni barre à l\'écran ni gestes.</string>
+    <string name="nav_policy_mode_gestures">Gestes</string>
+    <string name="nav_policy_mode_gestures_desc">Navigation par gestes ; les touches capacitives sont bloquées.</string>
+    <string name="nav_policy_mode_three">Trois boutons</string>
+    <string name="nav_policy_mode_three_desc">Retour / Accueil / Récents à l\'écran ; les touches capacitives sont bloquées.</string>
+    <string name="nav_policy_root_note">Nécessite root. Vos réglages sont rétablis en choisissant \"Laisser au système\" ou à l\'arrêt du service d\'accessibilité.</string>
     <string name="dt2w_intro">Appliquez avec l\'écran ALLUMÉ pour que le geste soit configuré à la mise en veille.</string>
     <string name="status_dt2w_enabled">DT2W activé. Persisté : %1$s.</string>
     <string name="status_dt2w_disabled">DT2W désactivé. Persisté : %1$s.</string>

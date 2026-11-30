@@ -1,0 +1,49 @@
+package com.kgr.key2toolbox.modules
+
+/**
+ * Pure decision logic for how the phone navigates (no Android types, so it runs in JVM tests): which of the four
+ * things we manage should be on, given whether the Toolbelt is enabled, whether it is visible right now, and the
+ * mode the user picked for when it is not in use. [NavController] applies the result.
+ *
+ * Managed: the capacitive-key blocker, the on-screen navigation bar, the system navigation mode (gestures or three
+ * buttons) and the gesture-navigation hint. A null field means "put back what the user had".
+ */
+object NavPolicy {
+
+    /** What the user wants while the Toolbelt is off. [SYSTEM] = leave everything to the ROM's own settings. */
+    enum class Mode(val id: Int) {
+        SYSTEM(-1), PHYSICAL(0), GESTURES(1), THREE_BUTTON(2);
+
+        companion object {
+            fun fromId(id: Int) = entries.firstOrNull { it.id == id } ?: SYSTEM
+        }
+    }
+
+    /** [navMode] uses Settings.Secure.navigation_mode values (0 = three buttons, 2 = gestures). */
+    data class State(
+        val blocker: Boolean,          // capacitive Back / Home / Recents switched off
+        val navbar: Boolean?,          // on-screen navigation bar (Lineage force_show_navbar)
+        val navMode: Int?,
+        val hintHidden: Boolean?,      // gesture-navigation hint (Lineage navigation_bar_hint)
+    )
+
+    /**
+     * Toolbelt on and showing: it IS the navigation, so the keys are blocked, the real bar is on (the launcher hook
+     * borrows its inset for the belt), gestures on, hint hidden. Toolbelt on but hidden (fullscreen, lockscreen): the
+     * bar and the blocker go off so the keys work and nothing pops over the app; gestures and hint stay.
+     * Toolbelt off: the chosen [Mode]; [Mode.SYSTEM] returns null (everything restored).
+     */
+    fun desired(beltOn: Boolean, beltShown: Boolean, mode: Mode): State? = when {
+        beltOn && beltShown -> State(blocker = true, navbar = true, navMode = 2, hintHidden = true)
+        beltOn -> State(blocker = false, navbar = false, navMode = 2, hintHidden = true)
+        else -> when (mode) {
+            Mode.SYSTEM -> null
+            Mode.PHYSICAL -> State(blocker = false, navbar = false, navMode = 0, hintHidden = null)
+            Mode.GESTURES -> State(blocker = true, navbar = true, navMode = 2, hintHidden = null)
+            Mode.THREE_BUTTON -> State(blocker = true, navbar = true, navMode = 0, hintHidden = null)
+        }
+    }
+
+    /** True when the keys stay blocked in the steady state, so the boot script should keep them off before the app runs. */
+    fun persistsBlocker(beltOn: Boolean, mode: Mode): Boolean = desired(beltOn, true, mode)?.blocker == true
+}

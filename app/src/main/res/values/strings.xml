@@ -72,8 +72,8 @@
     <string name="subtitle_key_remap">Currency or Convenience key remapped to Ctrl</string>
     <string name="title_kbd_light">Adaptive Keyboard Backlight</string>
     <string name="subtitle_kbd_light">Auto-dim with screen brightness</string>
-    <string name="title_nav_lock">Keyboard Nav Lock</string>
-    <string name="subtitle_nav_lock">Stop accidental nav presses</string>
+    <string name="title_nav_lock">Navigation</string>
+    <string name="subtitle_nav_lock">Keys, bar and gestures</string>
     <string name="title_pin_keyboard">Lockscreen PIN on Keyboard</string>
     <string name="subtitle_pin_keyboard">Type your PIN on hardware keys</string>
     <string name="title_ime_block">Per-App Keyboard Block</string>
@@ -176,12 +176,18 @@
     <string name="status_kbd_light_enabled">Keyboard backlight enabled. Persisted: %1$s.</string>
     <string name="status_kbd_light_disabled">Keyboard backlight disabled. Persisted: %1$s.</string>
     <string name="desc_pin_keyboard">Type your lockscreen PIN on the physical keyboard. Digits map phone-dialpad style: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Enter confirms, Backspace deletes. No root needed - uses the accessibility service only.</string>
-    <string name="nav_lock_intro">Stops accidental Back / Home / Recents presses while the keyboard is showing. Pick a mode below.</string>
-    <string name="nav_lock_toggle">Keyboard Nav Lock</string>
-    <string name="nav_lock_gesture_desc">Double-tap Back (keep button): while typing, a single tap on Back is ignored - only a double-tap fires it. Only Back works this way; Android won\'t let an app gate Home/Recents. Off = all three buttons are fully disabled while typing (needs root).</string>
-    <string name="nav_lock_gesture_toggle">Double-tap Back</string>
-    <string name="nav_lock_always_off_desc">Disable nav buttons ALWAYS: keeps Back / Home / Recents disabled permanently, not just while typing. Navigate with gestures instead. Overrides the modes above; turn off to restore the buttons. Needs root.</string>
-    <string name="nav_lock_always_off_toggle">Disable ALWAYS</string>
+    <string name="nav_lock_intro">Chooses how you navigate. With the Toolbelt on this is automatic; with it off, pick a mode below.</string>
+    <string name="nav_policy_belt_on">The Toolbelt is on, so navigation follows it. While it shows: capacitive keys blocked, on-screen bar on, gesture navigation on, its hint hidden. While it is hidden (fullscreen apps, lockscreen): the keys work again and the on-screen bar goes away.</string>
+    <string name="nav_policy_mode_head">Without the Toolbelt</string>
+    <string name="nav_policy_mode_system">Leave to the system</string>
+    <string name="nav_policy_mode_system_desc">Toolbox changes nothing.</string>
+    <string name="nav_policy_mode_physical">Physical keys</string>
+    <string name="nav_policy_mode_physical_desc">Capacitive keys work; no on-screen bar and no gesture navigation.</string>
+    <string name="nav_policy_mode_gestures">Gestures</string>
+    <string name="nav_policy_mode_gestures_desc">Gesture navigation; the capacitive keys are blocked.</string>
+    <string name="nav_policy_mode_three">Three buttons</string>
+    <string name="nav_policy_mode_three_desc">On-screen Back / Home / Recents; the capacitive keys are blocked.</string>
+    <string name="nav_policy_root_note">Needs root. Your own settings are put back when you choose \"Leave to the system\" or the accessibility service stops.</string>
     <string name="dt2w_intro">Apply with the screen ON for the gesture to be configured on suspend.</string>
     <string name="status_dt2w_enabled">DT2W enabled. Persisted: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W disabled. Persisted: %1$s.</string>

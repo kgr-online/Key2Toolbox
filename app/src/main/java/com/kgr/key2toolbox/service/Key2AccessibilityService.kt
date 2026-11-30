@@ -29,6 +29,8 @@ import com.kgr.key2toolbox.core.AssetInstaller
 import com.kgr.key2toolbox.core.RootShell
 import com.kgr.key2toolbox.inputfix.CalculatorInputFix
 import com.kgr.key2toolbox.modules.KeyguardStateWriter
+import com.kgr.key2toolbox.modules.NavController
+import com.kgr.key2toolbox.modules.NavPolicy
 import com.kgr.key2toolbox.modules.PinKeysRoot
 import com.kgr.key2toolbox.modules.RomFeatures
 import com.kgr.key2toolbox.inputfix.ComposerEnterKeyHandler
@@ -109,9 +111,6 @@ class Key2AccessibilityService : AccessibilityService() {
         private const val NAV_NODE_RETRY_MS = 5 * 60_000L
 
         const val PREFS = "key2tweaks"
-        const val KEY_NAV_LOCK = "nav_lock_enabled"
-        const val KEY_NAV_GESTURE = "nav_gesture_mode" // false=disable buttons, true=double-tap gate (Back)
-        const val KEY_NAV_ALWAYS_OFF = "nav_always_off" // disable nav buttons permanently
         const val KEY_PIN_INPUT = "pin_input_enabled"
         const val KEY_IME_BLOCK = "ime_block_enabled"     // bypass IME in selected apps
         const val KEY_IME_BLOCK_APPS = "ime_block_apps"   // StringSet of package names
@@ -135,7 +134,7 @@ class Key2AccessibilityService : AccessibilityService() {
         private val DIALPAD_LABELS = setOf("billentyűzet", "blloku i tasteve", "bàn phím", "cipartast.", "clavier", "ikhiphedi", "keypad", "klaviatura", "klaviatuur", "klaviatūra", "klawiatura", "klávesnice", "knappsats", "nommerblad", "näppäimistö", "pad kekunci", "talnaborð", "tastatur", "tastatura", "tastatură", "tastenfeld", "tastierino", "teclado", "teclat", "teklatua", "telefonska tastatura", "tipkovnica", "toetsenblok", "tuş takımı", "vitufe vya simu", "číselník", "πληκτρολόγιο", "клавиа­тура", "клавиатура", "клавіатура", "клавіятура", "ном. тергич", "пернетақта", "тастатура", "товчлуур", "թվաշար", "לוח חיוג", "صفحه کلید", "لوحة المفاتيح", "کی پیڈ", "किप्याड", "कीपॅड", "कीपैड", "কীপেড", "কীপ্যাড", "ਕੀਪੈਡ", "કીપેડ", "କୀ’ପେଡ", "கீபேட்", "కీప్యాడ్", "ಕೀಪ್ಯಾಡ್‌", "കീപാഡ്", "යතුරු පුවරුව", "ปุ่มกด", "ແປ້ນກົດ", "ခလုတ်ခုံ", "კლავიატურა", "ቁልፍ ሰሌዳ", "ផ្ទាំងចុចលេខ", "キーパッド", "拨号键盘", "撥號鍵盤", "키패드")
 
         private const val LONG_PRESS_MS = 350L
-        private const val DOUBLE_TAP_MS = 300L
+        private const val NAV_POLICY_DELAY_MS = 1200L
 
         /**
          * BB physical-keyboard suggestion strip renders as its own short
@@ -189,7 +188,6 @@ class Key2AccessibilityService : AccessibilityService() {
     @Volatile private var foregroundPkg: String? = null // last seen foreground app package
     @Volatile private var fullscreenCached = false       // last known immersive state of the foreground app
     @Volatile private var fullscreenProbeInFlight = false
-    private val lastNavTap = HashMap<Int, Long>() // keycode -> last short-tap time
     private var prefs: SharedPreferences? = null
     private var screenReceiver: BroadcastReceiver? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -203,12 +201,9 @@ class Key2AccessibilityService : AccessibilityService() {
             // state; a PIN-pref change invalidates its last decision.
             KeyguardStateWriter.writeNow(this)
         }
-        if (key == KEY_NAV_LOCK || key == KEY_NAV_GESTURE || key == KEY_NAV_ALWAYS_OFF) {
+        if (key == NavController.KEY_MODE) {
             reconcileNav()
-        }
-        if (key == KEY_NAV_ALWAYS_OFF) {
-            val alwaysOffNow = sp.getBoolean(KEY_NAV_ALWAYS_OFF, false)
-            worker.execute { persistAlwaysOff(alwaysOffNow) }
+            worker.execute { persistAlwaysOff(NavPolicy.persistsBlocker(beltEnabled(), NavController.mode(sp))) }
         }
         if (key.startsWith(GestureSettings.KEY_PREFIX)) GestureStripsController.reconcile(this)
         if (key == KEY_IME_BLOCK || key == KEY_IME_BLOCK_APPS) {
@@ -233,6 +228,9 @@ class Key2AccessibilityService : AccessibilityService() {
                 }
             }
             refreshToolbelt(rebuild = true)
+            // The belt being on / hiding in fullscreen decides the navigation state.
+            reconcileNav()
+            worker.execute { persistAlwaysOff(NavPolicy.persistsBlocker(beltEnabled(), NavController.mode(sp))) }
         }
     }
 
@@ -251,7 +249,6 @@ class Key2AccessibilityService : AccessibilityService() {
         val p = prefs ?: return
         val pkg = foregroundPkg
         val anywhere = imeSuggestionsEnabled() ||
-            (navLockEnabled() && gestureMode()) ||
             RecentsController.getLayoutMode(this).isOverlay
         val scoped = pkg != null && (
             (calculatorEnabled() && CalculatorInputFix.isCalculatorPackage(pkg)) ||
@@ -635,7 +632,7 @@ class Key2AccessibilityService : AccessibilityService() {
             // Make sure the boot script matches the current pref, in case
             // it was enabled before this persistence logic existed, or the
             // install/removal previously failed silently.
-            persistAlwaysOff(alwaysOff())
+            persistAlwaysOff(NavPolicy.persistsBlocker(beltEnabled(), NavController.mode(p)))
 
             // Circle to Search was removed: once, undo what it left on the device (launcher device_config flags,
             // the hook's Settings.Global gate), keyed on its old preference still being present.
@@ -757,9 +754,7 @@ class Key2AccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun navLockEnabled() = prefs?.getBoolean(KEY_NAV_LOCK, true) ?: true
-    private fun gestureMode() = prefs?.getBoolean(KEY_NAV_GESTURE, false) ?: false
-    private fun alwaysOff() = prefs?.getBoolean(KEY_NAV_ALWAYS_OFF, false) ?: false
+    private fun beltEnabled() = prefs?.let { ToolbeltController.isEnabled(it) } ?: false
     /** The ROM's own Settings offers PIN input on the keyboard (see RomFeatures): it handles it, so we stay out. */
     private val romPinInput: Boolean by lazy { RomFeatures.nativePinInput(this) }
     private fun pinInputEnabled() = !romPinInput && (prefs?.getBoolean(KEY_PIN_INPUT, true) ?: true)
@@ -1148,6 +1143,7 @@ class Key2AccessibilityService : AccessibilityService() {
                 mainHandler.post {
                     ToolbeltOverlayController.setForegroundFullscreen(value)
                     refreshToolbelt()
+                    reconcileNav()
                 }
             }
         }
@@ -1233,24 +1229,47 @@ class Key2AccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun desiredNavDisabled(): Boolean {
-        if (alwaysOff()) return true
-        return if (!navLockEnabled() || gestureMode()) false else imeActive
+    /** What the navigation policy wants right now (see [NavPolicy]); null = leave everything to the ROM. */
+    private fun navState(): NavPolicy.State? {
+        val sp = prefs ?: return null
+        // On the lockscreen the belt is gone and the real bar works on its own; the soft keyboard does not count.
+        val shown = !isDeviceLocked() && ToolbeltOverlayController.visibleIgnoringIme()
+        return NavPolicy.desired(ToolbeltController.isEnabled(sp), shown, NavController.mode(sp))
     }
 
-    /** Compute and apply the desired capacitive-button state from current settings. */
+    private fun desiredNavDisabled(): Boolean = navState()?.blocker ?: false
+
+    @Volatile private var navPolicyPending: NavPolicy.State? = null
+    @Volatile private var navPolicyStarted = false
+    private val navPolicyRunnable = Runnable {
+        val st = navState()
+        worker.execute { NavController.apply(this, st) }
+    }
+
+    /**
+     * Compute and apply the navigation state. The capacitive-key blocker (a sysfs write) follows at once; the bar,
+     * mode and hint go through a short debounce, because each change makes the launcher's Taskbar rebuild itself and
+     * a fullscreen video flipping in and out must not make it flicker (or hit the old rebuild-loop crash).
+     */
     private fun reconcileNav() {
-        val desired = desiredNavDisabled()
+        val st = navState()
+        val desired = st?.blocker ?: false
         if (desired != navDisabled) {
-            Log.d("Key2Toolbox", "reconcileNav: desired=$desired, currentCache=$navDisabled, alwaysOff=${alwaysOff()}, imeActive=$imeActive")
+            Log.d("Key2Toolbox", "reconcileNav: desired=$desired, currentCache=$navDisabled, imeActive=$imeActive")
             applyNavDisabled(desired)
+        }
+        if (!navPolicyStarted || st != navPolicyPending) {
+            navPolicyStarted = true
+            navPolicyPending = st
+            mainHandler.removeCallbacks(navPolicyRunnable)
+            mainHandler.postDelayed(navPolicyRunnable, NAV_POLICY_DELAY_MS)
         }
     }
 
     private fun forceReconcile() {
         worker.execute {
             val desired = desiredNavDisabled()
-            Log.d("Key2Toolbox", "forceReconcile: desired=$desired, alwaysOff=${alwaysOff()}, imeActive=$imeActive")
+            Log.d("Key2Toolbox", "forceReconcile: desired=$desired, imeActive=$imeActive")
             // Always apply directly to the hardware to override any driver/kernel-level resets
             navDisabled = desired
             runRoot(if (desired) "0" else "1")
@@ -1389,15 +1408,6 @@ class Key2AccessibilityService : AccessibilityService() {
             if (suggestionIndex >= 0 && clickImeSuggestion(suggestionIndex)) {
                 return true
             }
-        }
-
-        // Nav gesture-gate (Back only): while typing, swallow a quick tap on Back
-        // and fire it only on a double-tap. Home/Recents can't be gated - Android's
-        // window policy acts on them regardless of accessibility consumption.
-        if (navLockEnabled() && gestureMode() && imeActive &&
-            kc == KeyEvent.KEYCODE_BACK && !isDeviceLocked()
-        ) {
-            return handleNavGesture(event, kc)
         }
 
         // In-Call Shortcuts: on the Google Dialer in-call screen, Speed/$ -> Speaker,
@@ -1558,34 +1568,6 @@ class Key2AccessibilityService : AccessibilityService() {
         return false
     }
 
-    /** Consume the nav key; perform its action only on a double-tap. */
-    private fun handleNavGesture(event: KeyEvent, kc: Int): Boolean {
-        if (event.action == KeyEvent.ACTION_UP) {
-            val duration = event.eventTime - event.downTime
-            val now = event.eventTime
-            if (duration < LONG_PRESS_MS) { // ignore holds; count quick taps
-                val last = lastNavTap[kc]
-                if (last != null && (now - last) <= DOUBLE_TAP_MS) {
-                    performNav(kc)
-                    lastNavTap.remove(kc)
-                } else {
-                    lastNavTap[kc] = now // first tap; wait for the second
-                }
-            }
-        }
-        return true // always swallow the raw key so a single tap does nothing
-    }
-
-    private fun performNav(kc: Int) {
-        val action = when (kc) {
-            KeyEvent.KEYCODE_BACK -> GLOBAL_ACTION_BACK
-            KeyEvent.KEYCODE_HOME -> GLOBAL_ACTION_HOME
-            KeyEvent.KEYCODE_APP_SWITCH -> GLOBAL_ACTION_RECENTS
-            else -> return
-        }
-        performGlobalAction(action)
-    }
-
     private fun isDeviceLocked(): Boolean {
         val km = getSystemService(KEYGUARD_SERVICE) as? KeyguardManager
         return km?.isKeyguardLocked ?: false
@@ -1725,6 +1707,7 @@ class Key2AccessibilityService : AccessibilityService() {
         GestureStripsController.hide()
         SystemBackGesture.restoreAll(this) // never leave the system back gesture off with no strip to replace it
         writeNodeBlocking(true) // never leave nav buttons dead
+        NavController.apply(this, null) // hand the bar, mode and hint back to the user
         restoreImeBlock()       // never leave the soft keyboard globally suppressed
         teardownToolbelt()      // never leave the real nav bar hidden with no belt to replace it
         return super.onUnbind(intent)
@@ -1757,6 +1740,7 @@ class Key2AccessibilityService : AccessibilityService() {
         GestureStripsController.hide()
         SystemBackGesture.restoreAll(this)
         writeNodeBlocking(true)
+        NavController.apply(this, null)
         restoreImeBlock()
         teardownToolbelt()
         prefs?.unregisterOnSharedPreferenceChangeListener(prefListener)

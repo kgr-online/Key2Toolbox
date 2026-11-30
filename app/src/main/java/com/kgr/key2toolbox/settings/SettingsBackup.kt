@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.kgr.key2toolbox.R
 import com.kgr.key2toolbox.modules.AdBlockController
+import com.kgr.key2toolbox.modules.NavController
 import com.kgr.key2toolbox.modules.AirplaneScheduler
 import com.kgr.key2toolbox.modules.AutoFocusController
 import com.kgr.key2toolbox.modules.BatteryMeterController
@@ -107,9 +108,7 @@ object SettingsBackup {
 
     /** Which BackupModule owns each key in the shared "key2tweaks" prefs file. */
     private val KEY2TWEAKS_MODULE_MAP: Map<String, BackupModule> = mapOf(
-        Key2AccessibilityService.KEY_NAV_LOCK to BackupModule.NAV_LOCK,
-        Key2AccessibilityService.KEY_NAV_GESTURE to BackupModule.NAV_LOCK,
-        Key2AccessibilityService.KEY_NAV_ALWAYS_OFF to BackupModule.NAV_LOCK,
+        NavController.KEY_MODE to BackupModule.NAV_LOCK,
         Key2AccessibilityService.KEY_PIN_INPUT to BackupModule.PIN_KEYBOARD,
         Key2AccessibilityService.KEY_IME_BLOCK to BackupModule.IME_BLOCK,
         Key2AccessibilityService.KEY_IME_BLOCK_APPS to BackupModule.IME_BLOCK,

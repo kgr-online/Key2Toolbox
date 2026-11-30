@@ -65,8 +65,8 @@
     <string name="subtitle_key_remap">Tecla de Moeda ou Conveniência remapeada para Ctrl</string>
     <string name="title_kbd_light">Luz de Fundo Adaptativa do Teclado</string>
     <string name="subtitle_kbd_light">Escurece automaticamente com o brilho do ecrã</string>
-    <string name="title_nav_lock">Bloqueio de Navegação do Teclado</string>
-    <string name="subtitle_nav_lock">Impede toques de navegação acidentais</string>
+    <string name="title_nav_lock">Navegação</string>
+    <string name="subtitle_nav_lock">Teclas, barra e gestos</string>
     <string name="title_pin_keyboard">PIN do Ecrã de Bloqueio no Teclado</string>
     <string name="subtitle_pin_keyboard">Digite o seu PIN nas teclas físicas</string>
     <string name="title_ime_block">Bloqueio de Teclado por App</string>
@@ -165,12 +165,18 @@
     <string name="status_kbd_light_enabled">Luz de fundo do teclado ativada. Persistido: %1$s.</string>
     <string name="status_kbd_light_disabled">Luz de fundo do teclado desativada. Persistido: %1$s.</string>
     <string name="desc_pin_keyboard">Digite o seu PIN do ecrã de bloqueio no teclado físico. Os dígitos seguem o estilo do teclado numérico do telefone: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Enter confirma, Backspace apaga. Não precisa de root - usa apenas o serviço de acessibilidade.</string>
-    <string name="nav_lock_intro">Impede toques acidentais em Voltar / Início / Recentes enquanto o teclado está visível. Escolha um modo abaixo.</string>
-    <string name="nav_lock_toggle">Bloqueio de Navegação do Teclado</string>
-    <string name="nav_lock_gesture_desc">Toque duplo em Voltar (mantém o botão): ao escrever, um único toque em Voltar é ignorado - só um toque duplo o aciona. Apenas Voltar funciona desta forma; o Android não permite que uma app controle Início/Recentes. Desligado = os três botões ficam totalmente desativados enquanto escreve (precisa de root).</string>
-    <string name="nav_lock_gesture_toggle">Toque duplo em Voltar</string>
-    <string name="nav_lock_always_off_desc">Desativar botões de navegação SEMPRE: mantém Voltar / Início / Recentes desativados permanentemente, não só enquanto escreve. Navegue com gestos em vez disso. Substitui os modos acima; desligue para restaurar os botões. Precisa de root.</string>
-    <string name="nav_lock_always_off_toggle">Desativar SEMPRE</string>
+    <string name="nav_lock_intro">Escolhe como navega. Com o Toolbelt ativo é automático; sem ele, escolha um modo abaixo.</string>
+    <string name="nav_policy_belt_on">O Toolbelt está ativo, por isso a navegação segue-o. Enquanto é mostrado: teclas capacitivas bloqueadas, barra no ecrã ativa, navegação por gestos ativa e a sua sugestão oculta. Enquanto está oculto (apps em ecrã inteiro, ecrã de bloqueio): as teclas voltam a funcionar e a barra no ecrã desaparece.</string>
+    <string name="nav_policy_mode_head">Sem o Toolbelt</string>
+    <string name="nav_policy_mode_system">Deixar ao sistema</string>
+    <string name="nav_policy_mode_system_desc">O Toolbox não altera nada.</string>
+    <string name="nav_policy_mode_physical">Teclas físicas</string>
+    <string name="nav_policy_mode_physical_desc">As teclas capacitivas funcionam; sem barra no ecrã nem gestos.</string>
+    <string name="nav_policy_mode_gestures">Gestos</string>
+    <string name="nav_policy_mode_gestures_desc">Navegação por gestos; as teclas capacitivas ficam bloqueadas.</string>
+    <string name="nav_policy_mode_three">Três botões</string>
+    <string name="nav_policy_mode_three_desc">Voltar / Início / Recentes no ecrã; as teclas capacitivas ficam bloqueadas.</string>
+    <string name="nav_policy_root_note">Requer root. As suas definições são repostas ao escolher \"Deixar ao sistema\" ou quando o serviço de acessibilidade para.</string>
     <string name="dt2w_intro">Aplique com o ecrã LIGADO para que o gesto seja configurado ao suspender.</string>
     <string name="status_dt2w_enabled">DT2W ativado. Persistido: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W desativado. Persistido: %1$s.</string>

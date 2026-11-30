@@ -71,8 +71,8 @@
     <string name="subtitle_key_remap">Tecla de Moneda o Conveniencia remapeada a Ctrl</string>
     <string name="title_kbd_light">Retroiluminación adaptativa del teclado</string>
     <string name="subtitle_kbd_light">Atenuación automática según el brillo de pantalla</string>
-    <string name="title_nav_lock">Bloqueo de navegación del teclado</string>
-    <string name="subtitle_nav_lock">Evita pulsaciones de navegación accidentales</string>
+    <string name="title_nav_lock">Navegación</string>
+    <string name="subtitle_nav_lock">Teclas, barra y gestos</string>
     <string name="title_pin_keyboard">PIN de bloqueo en el teclado</string>
     <string name="subtitle_pin_keyboard">Escribe tu PIN con las teclas físicas</string>
     <string name="title_ime_block">Bloqueo de teclado por app</string>
@@ -171,12 +171,18 @@
     <string name="status_kbd_light_enabled">Retroiluminación del teclado activada. Persistido: %1$s.</string>
     <string name="status_kbd_light_disabled">Retroiluminación del teclado desactivada. Persistido: %1$s.</string>
     <string name="desc_pin_keyboard">Escribe tu PIN de bloqueo con el teclado físico. Los dígitos se asignan al estilo de un teclado de marcado telefónico: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Intro confirma, Retroceso borra. No necesita root - usa solo el servicio de accesibilidad.</string>
-    <string name="nav_lock_intro">Evita pulsaciones accidentales de Atrás / Inicio / Recientes mientras se muestra el teclado. Elige un modo a continuación.</string>
-    <string name="nav_lock_toggle">Bloqueo de navegación del teclado</string>
-    <string name="nav_lock_gesture_desc">Doble toque en Atrás (mantiene el botón): mientras escribes, un solo toque en Atrás se ignora - solo un doble toque lo activa. Solo Atrás funciona así; Android no permite que una app bloquee Inicio/Recientes. Desactivado = los tres botones se deshabilitan por completo mientras escribes (necesita root).</string>
-    <string name="nav_lock_gesture_toggle">Doble toque en Atrás</string>
-    <string name="nav_lock_always_off_desc">Deshabilitar botones de navegación SIEMPRE: mantiene Atrás / Inicio / Recientes deshabilitados de forma permanente, no solo mientras escribes. Navega con gestos en su lugar. Anula los modos anteriores; desactívalo para restaurar los botones. Necesita root.</string>
-    <string name="nav_lock_always_off_toggle">Deshabilitar SIEMPRE</string>
+    <string name="nav_lock_intro">Elige cómo navegas. Con el Toolbelt activado es automático; sin él, elige un modo abajo.</string>
+    <string name="nav_policy_belt_on">El Toolbelt está activado, así que la navegación lo sigue. Mientras se muestra: teclas capacitivas bloqueadas, barra en pantalla activada, navegación por gestos activada y su sugerencia oculta. Mientras está oculto (apps a pantalla completa, pantalla de bloqueo): las teclas vuelven a funcionar y la barra en pantalla desaparece.</string>
+    <string name="nav_policy_mode_head">Sin el Toolbelt</string>
+    <string name="nav_policy_mode_system">Dejar al sistema</string>
+    <string name="nav_policy_mode_system_desc">Toolbox no cambia nada.</string>
+    <string name="nav_policy_mode_physical">Teclas físicas</string>
+    <string name="nav_policy_mode_physical_desc">Funcionan las teclas capacitivas; sin barra en pantalla ni gestos.</string>
+    <string name="nav_policy_mode_gestures">Gestos</string>
+    <string name="nav_policy_mode_gestures_desc">Navegación por gestos; las teclas capacitivas quedan bloqueadas.</string>
+    <string name="nav_policy_mode_three">Tres botones</string>
+    <string name="nav_policy_mode_three_desc">Atrás / Inicio / Recientes en pantalla; las teclas capacitivas quedan bloqueadas.</string>
+    <string name="nav_policy_root_note">Requiere root. Tus ajustes se restauran al elegir \"Dejar al sistema\" o al detenerse el servicio de accesibilidad.</string>
     <string name="dt2w_intro">Aplica con la pantalla ENCENDIDA para que el gesto se configure al suspender.</string>
     <string name="status_dt2w_enabled">DT2W activado. Persistido: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W desactivado. Persistido: %1$s.</string>

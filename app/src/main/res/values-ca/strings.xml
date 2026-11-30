@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Tecla de moneda o de conveniència remapada a Ctrl</string>
     <string name="title_kbd_light">Retroil·luminació adaptativa del teclat</string>
     <string name="subtitle_kbd_light">Atenuació automàtica segons la brillantor de la pantalla</string>
-    <string name="title_nav_lock">Bloqueig de navegació del teclat</string>
-    <string name="subtitle_nav_lock">Evita prémer botons de navegació per accident</string>
+    <string name="title_nav_lock">Navegació</string>
+    <string name="subtitle_nav_lock">Tecles, barra i gestos</string>
     <string name="title_pin_keyboard">PIN de bloqueig de pantalla amb el teclat</string>
     <string name="subtitle_pin_keyboard">Escriu el PIN amb les tecles físiques</string>
     <string name="title_ime_block">Bloqueig de teclat per aplicació</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Retroil·luminació del teclat activada. Persistit: %1$s.</string>
     <string name="status_kbd_light_disabled">Retroil·luminació del teclat desactivada. Persistit: %1$s.</string>
     <string name="desc_pin_keyboard">Escriu el PIN de bloqueig de pantalla amb el teclat físic. Els dígits es mapen a l\'estil de teclat telefònic: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Retorn confirma, Retrocés esborra. No cal root - només fa servir el servei d\'accessibilitat.</string>
-    <string name="nav_lock_intro">Evita prémer per accident Enrere / Inici / Recents mentre es mostra el teclat. Tria un mode a continuació.</string>
-    <string name="nav_lock_toggle">Bloqueig de navegació del teclat</string>
-    <string name="nav_lock_gesture_desc">Doble toc a Enrere (manté el botó): mentre escrius, un sol toc a Enrere s\'ignora - només un doble toc l\'activa. Només Enrere funciona així; Android no permet que una app bloquegi Inici/Recents. Desactivat = els tres botons queden completament desactivats mentre escrius (cal root).</string>
-    <string name="nav_lock_gesture_toggle">Doble toc a Enrere</string>
-    <string name="nav_lock_always_off_desc">Desactiva els botons de navegació SEMPRE: manté Enrere / Inici / Recents desactivats permanentment, no només mentre escrius. Navega amb gestos en lloc d\'això. Substitueix els modes anteriors; desactiva-ho per restaurar els botons. Cal root.</string>
-    <string name="nav_lock_always_off_toggle">Desactiva SEMPRE</string>
+    <string name="nav_lock_intro">Tria com navegues. Amb el Toolbelt activat és automàtic; sense ell, tria un mode a sota.</string>
+    <string name="nav_policy_belt_on">El Toolbelt està activat, així que la navegació el segueix. Mentre es mostra: tecles capacitives bloquejades, barra en pantalla activada, navegació per gestos activada i el seu suggeriment ocult. Mentre està ocult (apps a pantalla completa, pantalla de bloqueig): les tecles tornen a funcionar i la barra en pantalla desapareix.</string>
+    <string name="nav_policy_mode_head">Sense el Toolbelt</string>
+    <string name="nav_policy_mode_system">Deixa-ho al sistema</string>
+    <string name="nav_policy_mode_system_desc">Toolbox no canvia res.</string>
+    <string name="nav_policy_mode_physical">Tecles físiques</string>
+    <string name="nav_policy_mode_physical_desc">Funcionen les tecles capacitives; sense barra en pantalla ni gestos.</string>
+    <string name="nav_policy_mode_gestures">Gestos</string>
+    <string name="nav_policy_mode_gestures_desc">Navegació per gestos; les tecles capacitives queden bloquejades.</string>
+    <string name="nav_policy_mode_three">Tres botons</string>
+    <string name="nav_policy_mode_three_desc">Enrere / Inici / Recents en pantalla; les tecles capacitives queden bloquejades.</string>
+    <string name="nav_policy_root_note">Requereix root. Els teus ajustos es restauren en triar \"Deixa-ho al sistema\" o en aturar-se el servei d\'accessibilitat.</string>
     <string name="dt2w_intro">Aplica-ho amb la pantalla ENCESA perquè el gest es configuri en suspendre.</string>
     <string name="status_dt2w_enabled">DT2W activat. Persistit: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W desactivat. Persistit: %1$s.</string>

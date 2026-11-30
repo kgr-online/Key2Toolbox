@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Currency- of Convenience-toets omgezet naar Ctrl</string>
     <string name="title_kbd_light">Adaptieve toetsenbordverlichting</string>
     <string name="subtitle_kbd_light">Automatisch dimmen met schermhelderheid</string>
-    <string name="title_nav_lock">Toetsenbord Nav Lock</string>
-    <string name="subtitle_nav_lock">Voorkom onbedoelde nav-toetsen</string>
+    <string name="title_nav_lock">Navigatie</string>
+    <string name="subtitle_nav_lock">Toetsen, balk en gebaren</string>
     <string name="title_pin_keyboard">Vergrendelscherm-PIN op toetsenbord</string>
     <string name="subtitle_pin_keyboard">Typ je PIN op de hardwaretoetsen</string>
     <string name="title_ime_block">Toetsenbordblokkade per app</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Toetsenbordverlichting ingeschakeld. Bewaard: %1$s.</string>
     <string name="status_kbd_light_disabled">Toetsenbordverlichting uitgeschakeld. Bewaard: %1$s.</string>
     <string name="desc_pin_keyboard">Typ je vergrendelscherm-PIN op het fysieke toetsenbord. Cijfers volgen de indeling van een telefoonkiestoetsenbord: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Enter bevestigt, Backspace verwijdert. Geen root nodig - gebruikt alleen de toegankelijkheidsservice.</string>
-    <string name="nav_lock_intro">Voorkomt onbedoelde Terug-/Home-/Recents-drukken terwijl het toetsenbord wordt getoond. Kies hieronder een modus.</string>
-    <string name="nav_lock_toggle">Toetsenbord Nav Lock</string>
-    <string name="nav_lock_gesture_desc">Dubbeltik Terug (knop behouden): tijdens het typen wordt een enkele tik op Terug genegeerd - alleen een dubbeltik activeert hem. Alleen Terug werkt op deze manier; Android laat een app Home/Recents niet blokkeren. Uit = alle drie de knoppen zijn volledig uitgeschakeld tijdens het typen (root vereist).</string>
-    <string name="nav_lock_gesture_toggle">Dubbeltik Terug</string>
-    <string name="nav_lock_always_off_desc">Nav-knoppen ALTIJD uitschakelen: houdt Terug/Home/Recents permanent uitgeschakeld, niet alleen tijdens het typen. Navigeer in plaats daarvan met gebaren. Overschrijft de bovenstaande modi; schakel uit om de knoppen te herstellen. Root vereist.</string>
-    <string name="nav_lock_always_off_toggle">ALTIJD uitschakelen</string>
+    <string name="nav_lock_intro">Bepaalt hoe je navigeert. Met de Toolbelt aan gaat dat automatisch; zonder kies je hieronder een modus.</string>
+    <string name="nav_policy_belt_on">De Toolbelt staat aan, dus de navigatie volgt hem. Zolang hij zichtbaar is: capacitieve toetsen geblokkeerd, balk op het scherm aan, gebarennavigatie aan en de hint verborgen. Zolang hij verborgen is (apps op volledig scherm, vergrendelscherm): de toetsen werken weer en de balk op het scherm verdwijnt.</string>
+    <string name="nav_policy_mode_head">Zonder de Toolbelt</string>
+    <string name="nav_policy_mode_system">Aan het systeem overlaten</string>
+    <string name="nav_policy_mode_system_desc">Toolbox verandert niets.</string>
+    <string name="nav_policy_mode_physical">Fysieke toetsen</string>
+    <string name="nav_policy_mode_physical_desc">De capacitieve toetsen werken; geen balk op het scherm en geen gebaren.</string>
+    <string name="nav_policy_mode_gestures">Gebaren</string>
+    <string name="nav_policy_mode_gestures_desc">Gebarennavigatie; de capacitieve toetsen zijn geblokkeerd.</string>
+    <string name="nav_policy_mode_three">Drie knoppen</string>
+    <string name="nav_policy_mode_three_desc">Terug / Home / Recent op het scherm; de capacitieve toetsen zijn geblokkeerd.</string>
+    <string name="nav_policy_root_note">Vereist root. Je eigen instellingen komen terug als je \"Aan het systeem overlaten\" kiest of de toegankelijkheidsservice stopt.</string>
     <string name="dt2w_intro">Pas toe met het scherm AAN zodat het gebaar wordt geconfigureerd bij het in slaap gaan.</string>
     <string name="status_dt2w_enabled">DT2W ingeschakeld. Bewaard: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W uitgeschakeld. Bewaard: %1$s.</string>

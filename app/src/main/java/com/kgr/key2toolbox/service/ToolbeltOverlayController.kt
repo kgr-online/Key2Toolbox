@@ -70,6 +70,13 @@ object ToolbeltOverlayController {
     private var resolved = ToolbeltPolicy.Resolved(true, ToolbeltPolicy.ColorMode.BLACK, 100)
     private fun hidden() = !resolved.visible
 
+    /**
+     * Whether the belt is up for the app in front, leaving the soft keyboard out of it (the keys stay blocked while
+     * typing): hidden only by fullscreen. Read by the navigation policy.
+     */
+    fun visibleIgnoringIme(): Boolean =
+        ToolbeltPolicy.resolve(global, appConfig, ToolbeltPolicy.Front(fullscreen = lastFullscreen, fullIme = false, anyIme = false)).visible
+
     // Live config, refreshed from prefs on every refresh().
     private var beltDp = ToolbeltController.BELT_TOTAL_DP
     private var iconScale = 0.78f

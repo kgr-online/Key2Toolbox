@@ -80,7 +80,7 @@ object GestureSettings {
      */
     fun systemBackOff(context: Context, zone: Zone): Boolean =
         context.getSharedPreferences(Key2AccessibilityService.PREFS, Context.MODE_PRIVATE)
-            .getBoolean(zone.prefix + K_SYS_BACK_OFF, false)
+            .getBoolean(zone.prefix + K_SYS_BACK_OFF, true)
 
     fun setSystemBackOff(context: Context, zone: Zone, off: Boolean) {
         context.getSharedPreferences(Key2AccessibilityService.PREFS, Context.MODE_PRIVATE).edit()

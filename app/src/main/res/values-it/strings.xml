@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Tasto Valuta o Convenienza rimappato su Ctrl</string>
     <string name="title_kbd_light">Retroilluminazione tastiera adattiva</string>
     <string name="subtitle_kbd_light">Auto-attenuazione in base alla luminosità dello schermo</string>
-    <string name="title_nav_lock">Nav Lock tastiera</string>
-    <string name="subtitle_nav_lock">Blocca le pressioni di navigazione accidentali</string>
+    <string name="title_nav_lock">Navigazione</string>
+    <string name="subtitle_nav_lock">Tasti, barra e gesti</string>
     <string name="title_pin_keyboard">PIN blocco schermo da tastiera</string>
     <string name="subtitle_pin_keyboard">Digita il tuo PIN sui tasti fisici</string>
     <string name="title_ime_block">Blocco tastiera per app</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Retroilluminazione tastiera abilitata. Persistito: %1$s.</string>
     <string name="status_kbd_light_disabled">Retroilluminazione tastiera disabilitata. Persistito: %1$s.</string>
     <string name="desc_pin_keyboard">Digita il PIN di blocco schermo sulla tastiera fisica. Le cifre seguono lo schema del tastierino telefonico: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Invio conferma, Backspace cancella. Root non necessario - usa solo il servizio di accessibilità.</string>
-    <string name="nav_lock_intro">Blocca le pressioni accidentali di Indietro / Home / Recenti mentre la tastiera è visualizzata. Scegli una modalità qui sotto.</string>
-    <string name="nav_lock_toggle">Nav Lock tastiera</string>
-    <string name="nav_lock_gesture_desc">Doppio tocco su Indietro (mantieni il pulsante): durante la digitazione, un singolo tocco su Indietro viene ignorato - solo un doppio tocco lo attiva. Solo Indietro funziona in questo modo; Android non permette a un\'app di intercettare Home/Recenti. Off = tutti e tre i pulsanti sono completamente disabilitati durante la digitazione (richiede root).</string>
-    <string name="nav_lock_gesture_toggle">Doppio tocco su Indietro</string>
-    <string name="nav_lock_always_off_desc">Disabilita i pulsanti di navigazione SEMPRE: mantiene Indietro / Home / Recenti disabilitati permanentemente, non solo durante la digitazione. Naviga con i gesti al loro posto. Ha la precedenza sulle modalità sopra; disattiva per ripristinare i pulsanti. Richiede root.</string>
-    <string name="nav_lock_always_off_toggle">Disabilita SEMPRE</string>
+    <string name="nav_lock_intro">Sceglie come navighi. Con la Toolbelt attiva è automatico; senza, scegli una modalità qui sotto.</string>
+    <string name="nav_policy_belt_on">La Toolbelt è attiva, quindi la navigazione la segue. Mentre è visibile: tasti capacitivi bloccati, barra su schermo attiva, navigazione a gesti attiva e il suo suggerimento nascosto. Mentre è nascosta (app a schermo intero, schermata di blocco): i tasti tornano a funzionare e la barra su schermo sparisce.</string>
+    <string name="nav_policy_mode_head">Senza la Toolbelt</string>
+    <string name="nav_policy_mode_system">Lascia al sistema</string>
+    <string name="nav_policy_mode_system_desc">Toolbox non cambia nulla.</string>
+    <string name="nav_policy_mode_physical">Tasti fisici</string>
+    <string name="nav_policy_mode_physical_desc">I tasti capacitivi funzionano; nessuna barra su schermo né gesti.</string>
+    <string name="nav_policy_mode_gestures">Gesti</string>
+    <string name="nav_policy_mode_gestures_desc">Navigazione a gesti; i tasti capacitivi sono bloccati.</string>
+    <string name="nav_policy_mode_three">Tre pulsanti</string>
+    <string name="nav_policy_mode_three_desc">Indietro / Home / Recenti su schermo; i tasti capacitivi sono bloccati.</string>
+    <string name="nav_policy_root_note">Richiede root. Le tue impostazioni vengono ripristinate scegliendo \"Lascia al sistema\" o quando il servizio di accessibilità si ferma.</string>
     <string name="dt2w_intro">Applica con lo schermo ACCESO affinché il gesto venga configurato alla sospensione.</string>
     <string name="status_dt2w_enabled">DT2W abilitato. Persistito: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W disabilitato. Persistito: %1$s.</string>
