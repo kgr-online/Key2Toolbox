@@ -4,6 +4,12 @@ All notable changes to Key2 Toolbox are documented here.
 
 ## [Unreleased]
 
+## [5.8.1] - 2026-12-01
+
+### Changed
+
+- **The key light follows the BlackBerry Settings option** (adaptive or fixed brightness) instead of a fixed maximum, and updates live when you change it or the screen brightness. It stays off with "only when pressed", which cannot be reproduced here.
+
 ## [5.8] - 2026-11-30
 
 ### Added

@@ -50,5 +50,13 @@ class NavPolicyTest {
         assertFalse(NavPolicy.buttonLight(NavPolicy.desired(false, false, Mode.SYSTEM)))   // not ours to manage
     }
 
+    @Test fun keyLightMatchesTheRomFormula() {
+        assertEquals(15, NavPolicy.buttonLevel(0.58f, true, 26, false))   // adaptive: setting x screen
+        assertEquals(148, NavPolicy.buttonLevel(0.58f, false, 26, false)) // fixed: the setting alone
+        assertEquals(255, NavPolicy.buttonLevel(1f, true, 255, false))
+        assertEquals(3, NavPolicy.buttonLevel(1f, true, 0, false))        // screen floor of 0.01
+        assertEquals(0, NavPolicy.buttonLevel(1f, false, 255, true))      // only when pressed: not ours
+    }
+
     @Test fun unknownIdFallsBackToSystem() = assertEquals(Mode.SYSTEM, Mode.fromId(99))
 }

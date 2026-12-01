@@ -612,6 +612,12 @@ class Key2AccessibilityService : AccessibilityService() {
         prefs = p
         ToolbeltController.migrateKeepApps(p) // before the listener, so the rewrite does not trigger it
         p.registerOnSharedPreferenceChangeListener(prefListener)
+        for (uri in listOf(
+            android.provider.Settings.Secure.getUriFor("button_brightness"),
+            android.provider.Settings.Secure.getUriFor("button_adaptive_brightness"),
+            android.provider.Settings.Secure.getUriFor("button_backlight_only_when_pressed"),
+            android.provider.Settings.System.getUriFor("screen_brightness"),
+        )) contentResolver.registerContentObserver(uri, false, buttonLightObserver)
 
         serviceInfo?.let { info ->
             info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
@@ -1247,11 +1253,32 @@ class Key2AccessibilityService : AccessibilityService() {
 
     @Volatile private var buttonLightOn = false
 
+    /** The level the ROM would give the keys from the BlackBerry Settings options (adaptive or fixed), see [NavPolicy.buttonLevel]. */
+    private fun buttonLevelNow(): Int {
+        val cr = contentResolver
+        return NavPolicy.buttonLevel(
+            brightness = android.provider.Settings.Secure.getString(cr, "button_brightness")?.toFloatOrNull() ?: 1f,
+            adaptive = android.provider.Settings.Secure.getInt(cr, "button_adaptive_brightness", 1) == 1,
+            screen = android.provider.Settings.System.getInt(cr, "screen_brightness", 255),
+            onlyWhenPressed = android.provider.Settings.Secure.getInt(cr, "button_backlight_only_when_pressed", 0) == 1,
+        )
+    }
+
+    private fun writeButtonLight() {
+        val level = buttonLevelNow()
+        worker.execute { RootShell.run("echo $level > $BUTTON_LED 2>/dev/null") }
+    }
+
     /** Drives the capacitive keys' backlight directly (see [NavPolicy.buttonLight]); a sysfs write, cheap. */
     private fun setButtonLight(on: Boolean) {
         if (on == buttonLightOn) return
         buttonLightOn = on
-        worker.execute { RootShell.run("echo ${if (on) 255 else 0} > $BUTTON_LED 2>/dev/null") }
+        if (on) writeButtonLight() else worker.execute { RootShell.run("echo 0 > $BUTTON_LED 2>/dev/null") }
+    }
+
+    // The three settings the level depends on: the light follows them live, as it does under the ROM's own control.
+    private val buttonLightObserver = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) { if (buttonLightOn) writeButtonLight() }
     }
 
     @Volatile private var navPolicyPending: NavPolicy.State? = null
@@ -1764,6 +1791,7 @@ class Key2AccessibilityService : AccessibilityService() {
         restoreImeBlock()
         teardownToolbelt()
         prefs?.unregisterOnSharedPreferenceChangeListener(prefListener)
+        contentResolver.unregisterContentObserver(buttonLightObserver)
         screenReceiver?.let {
             try {
                 unregisterReceiver(it)

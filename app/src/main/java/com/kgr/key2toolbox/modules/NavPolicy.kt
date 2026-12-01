@@ -54,6 +54,18 @@ object NavPolicy {
      */
     fun buttonLight(state: State?): Boolean = state != null && !state.blocker && state.navbar == true
 
+    /**
+     * Key light level 0-255, as the ROM's PowerManagerService computes it from the BlackBerry Settings options:
+     * [brightness] (button_brightness, 0..1) times the screen brightness (screen_brightness / 255, at least 0.01) when
+     * the light is adaptive, the plain setting when it is fixed. "Only when pressed" cannot be reproduced here (it
+     * needs the touch events), so the light stays off then.
+     */
+    fun buttonLevel(brightness: Float, adaptive: Boolean, screen: Int, onlyWhenPressed: Boolean): Int {
+        if (onlyWhenPressed) return 0
+        val factor = if (adaptive) maxOf(0.01f, screen / 255f) else 1f
+        return Math.round(brightness.coerceIn(0f, 1f) * factor * 255f).coerceIn(0, 255)
+    }
+
     /** True when the keys stay blocked in the steady state, so the boot script should keep them off before the app runs. */
     fun persistsBlocker(beltOn: Boolean, mode: Mode): Boolean = desired(beltOn, true, mode)?.blocker == true
 }
