@@ -6,6 +6,10 @@ All notable changes to Key2 Toolbox are documented here.
 
 ## [5.8.1] - 2026-12-01
 
+### Added
+
+- **Adaptive launcher icon** with a monochrome layer for themed icons.
+
 ### Changed
 
 - **The key light follows the BlackBerry Settings option** (adaptive or fixed brightness) instead of a fixed maximum, and updates live when you change it or the screen brightness. It stays off with "only when pressed", which cannot be reproduced here.
