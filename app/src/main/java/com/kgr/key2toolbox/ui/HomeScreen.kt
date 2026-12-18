@@ -35,11 +35,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import com.kgr.key2toolbox.R
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.LaunchedEffect
+import com.kgr.key2toolbox.modules.RomFeatures
 
 enum class AppTab(@StringRes val labelRes: Int, val icon: ImageVector) {
     Info(R.string.tab_info, Icons.Filled.Home),
@@ -101,6 +106,19 @@ fun HomeScreen() {
     var tab by remember { mutableStateOf(AppTab.Info) }
     var detail by remember { mutableStateOf<Screen?>(null) }
 
+    // Screens whose feature the ROM already provides natively (see RomFeatures).
+    val context = LocalContext.current
+    val hiddenByRom = remember(context) {
+        buildSet {
+            if (RomFeatures.nativeKeyboardBacklight(context)) add(Screen.KbdLight)
+            if (RomFeatures.nativePinInput(context)) add(Screen.PinKeyboard)
+            if (RomFeatures.nativeDoubleTapWake(context)) add(Screen.Dt2w)
+        }
+    }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { RomFeatures.deactivateDuplicates(context) }
+    }
+
     BackHandler(enabled = detail != null) { detail = null }
 
     Scaffold(
@@ -123,8 +141,8 @@ fun HomeScreen() {
                 DetailHost(current, onNavigate = { detail = it }) { detail = null }
             } else when (tab) {
                 AppTab.Info -> InfoScreen(onOpenBatteryUsage = { detail = Screen.BatteryUsage })
-                AppTab.Keyboard -> CategoryMenu(R.string.tab_keyboard, keyboardScreens) { detail = it }
-                AppTab.Display -> CategoryMenu(R.string.tab_display, displayScreens) { detail = it }
+                AppTab.Keyboard -> CategoryMenu(R.string.tab_keyboard, keyboardScreens.filter { it !in hiddenByRom }) { detail = it }
+                AppTab.Display -> CategoryMenu(R.string.tab_display, displayScreens.filter { it !in hiddenByRom }) { detail = it }
                 AppTab.System -> CategoryMenu(R.string.tab_system, systemScreens) { detail = it }
                 AppTab.Network -> CategoryMenu(R.string.tab_network, networkScreens) { detail = it }
                 AppTab.Settings -> SettingsScreen(currentVersionName = BuildConfig.VERSION_NAME)

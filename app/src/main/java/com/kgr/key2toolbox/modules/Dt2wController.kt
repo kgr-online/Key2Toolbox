@@ -214,8 +214,13 @@ object Dt2wController {
     fun isPersisted(): Boolean = AssetInstaller.fileExists(TARGET)
 
     /** Installs the boot-time script so DT2W survives reboots. */
-    fun enablePersist(context: Context): ShellResult =
-        AssetInstaller.installFromAsset(context, SCRIPT_NAME, TARGET)
+    fun enablePersist(context: Context): ShellResult {
+        // The ROM has its own double-tap to wake: never install a second boot script.
+        if (RomFeatures.nativeDoubleTapWake(context)) {
+            return ShellResult(false, listOf("The ROM already provides double-tap to wake"))
+        }
+        return AssetInstaller.installFromAsset(context, SCRIPT_NAME, TARGET)
+    }
 
     fun disablePersist(): ShellResult =
         AssetInstaller.removeFile(TARGET)

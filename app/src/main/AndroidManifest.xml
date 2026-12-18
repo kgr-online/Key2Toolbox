@@ -9,7 +9,7 @@
         </intent>
     </queries>
 
-    <!-- Required by PlayStoreTagger to enumerate all installed packages. -->
+    <!-- Required by PlayStoreTagger, app pickers, and RomFeatures (com.blackberry.settings lookup). -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <!-- Required by LedNotifyListenerService to hold a partial wake lock

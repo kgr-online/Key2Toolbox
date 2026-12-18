@@ -815,4 +815,14 @@
     <string name="battery_meter_notify">Notifica in tempo reale</string>
     <string name="battery_meter_ma">La corrente è riportata in mA</string>
     <string name="battery_meter_ma_desc">Attivalo se la potenza sembra 1000 volte troppo bassa o troppo alta: alcuni kernel riportano milliampere dove Android si aspetta microampere.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU è un algoritmo di recupero delle pagine più recente, riportato su questo kernel, pensato per migliorare cosa viene espulso quando la memoria scarseggia. La ROM lo lascia disattivato perché non ne sono stati valutati gli effetti su prestazioni e batteria; non risulta che rompa nulla. La scelta è salvata in persist.vendor.key2.mglru.enabled, applicata subito e mantenuta dopo il riavvio.</string>
+    <string name="mglru_live_state">Stato del kernel: %1$s</string>
+    <string name="mglru_state_on">Attivo</string>
+    <string name="mglru_state_off">Disattivo</string>
+    <string name="status_mglru_on">MGLRU attivato.</string>
+    <string name="status_mglru_off">MGLRU disattivato.</string>
+    <string name="status_mglru_failed">Il kernel non ha accettato la modifica.</string>
+    <string name="recents_grid_anim_title">Velocità dell\'animazione di Recenti</string>
+    <string name="recents_grid_anim_desc">Durata delle animazioni di Recenti in percentuale del normale; meno è più veloce. Scala la durata degli animatori del launcher (aprire Recenti, avviare e chiudere app da lì) oltre alla scala di animazione del sistema. Si applica alla prossima apertura di Recenti.</string>
 </resources>

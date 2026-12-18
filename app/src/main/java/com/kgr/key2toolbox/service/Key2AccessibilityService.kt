@@ -30,6 +30,7 @@ import com.kgr.key2toolbox.core.RootShell
 import com.kgr.key2toolbox.inputfix.CalculatorInputFix
 import com.kgr.key2toolbox.modules.KeyguardStateWriter
 import com.kgr.key2toolbox.modules.PinKeysRoot
+import com.kgr.key2toolbox.modules.RomFeatures
 import com.kgr.key2toolbox.inputfix.ComposerEnterKeyHandler
 import android.media.AudioManager
 import com.kgr.key2toolbox.modules.AutoFocusController
@@ -104,6 +105,9 @@ class Key2AccessibilityService : AccessibilityService() {
         /** Delayed nav-state passes after a wake (the driver can reset it shortly after the screen comes on). */
         private val WAKE_RECONCILE_DELAYS_MS = longArrayOf(600L, 1200L, 2500L)
 
+        /** How long a failed nav-node lookup is trusted before scanning for it again. */
+        private const val NAV_NODE_RETRY_MS = 5 * 60_000L
+
         const val PREFS = "key2tweaks"
         const val KEY_NAV_LOCK = "nav_lock_enabled"
         const val KEY_NAV_GESTURE = "nav_gesture_mode" // false=disable buttons, true=double-tap gate (Back)
@@ -173,6 +177,13 @@ class Key2AccessibilityService : AccessibilityService() {
     @Volatile private var batteryThresholdArmed = false
 
     @Volatile private var navDisabled = false // last state pushed to kernel
+
+    // Sysfs node of the capacitive buttons, resolved once instead of scanning event* on every write. A scan
+    // forks a subshell plus `cat` per input device (about 0.7 s of CPU per wake with its four passes), and
+    // units with another touch panel (FTS instead of Synaptics) have no such node at all, so a miss is cached
+    // too and only re-checked after NAV_NODE_RETRY_MS (the input device can show up late after boot).
+    @Volatile private var navNode: String? = null
+    @Volatile private var navNodeMissAt = 0L // elapsedRealtime of the last failed lookup, 0 = none
     @Volatile private var imeActive = false   // keyboard currently showing
     @Volatile private var imeBlockApplied = false // last show_ime value we pushed (true = suppressed)
     @Volatile private var foregroundPkg: String? = null // last seen foreground app package
@@ -259,7 +270,10 @@ class Key2AccessibilityService : AccessibilityService() {
     /** Root daemon for the lockscreen PIN digits (see PinKeysRoot); root shell, so off the main thread. */
     private fun reconcilePinKeysRoot() {
         val p = prefs ?: return
-        worker.execute { try { PinKeysRoot.reconcile(this, p) } catch (_: Throwable) { } }
+        // When the ROM types the PIN itself, make sure our daemon is gone so digits are not typed twice.
+        worker.execute {
+            try { if (romPinInput) PinKeysRoot.remove(p) else PinKeysRoot.reconcile(this, p) } catch (_: Throwable) { }
+        }
     }
 
     /** (Re)attach or detach the toolbelt overlay to match current settings. */
@@ -394,7 +408,9 @@ class Key2AccessibilityService : AccessibilityService() {
         // Live shot for the front app's tile, started now so it runs while the task list loads. Skipped when an overlay
         // is already up (a refresh): the shot would include it, and the tile keeps what it has.
         val blurPct = SlimRecentsController.scrimBlurPercent(getSharedPreferences(PREFS, MODE_PRIVATE))
-        val capture = if ((mode == RecentsController.LayoutMode.MASONRY || gridMode || (mode.isOverlay && blurPct > 0)) &&
+        // Grid drawn by the hooked launcher needs no shot of ours: skip the capture when that is known (cached).
+        val hookedGrid = gridMode && RecentsController.launcherHookedCached() == true
+        val capture = if ((mode == RecentsController.LayoutMode.MASONRY || (gridMode && !hookedGrid) || (mode.isOverlay && blurPct > 0)) &&
             !RecentsOverlays.isShowing()) startFrontCapture() else null
         val t0 = android.os.SystemClock.uptimeMillis()
         worker.execute {
@@ -402,7 +418,8 @@ class Key2AccessibilityService : AccessibilityService() {
                 // Grid: if the launcher has the LSPosed module injected, it draws the grid itself (stock Overview,
                 // hooked); otherwise draw our own standalone grid. Checked on the launcher, not on this app (see
                 // RecentsController.isLauncherHooked). Root call, so it lives here and not on the main thread.
-                val grid = gridMode && !RecentsController.isLauncherHooked()
+                val hooked = if (gridMode) (RecentsController.launcherHookedCached() ?: RecentsController.refreshLauncherHooked()) else false
+                val grid = gridMode && !hooked
                 if (mode.isOverlay || grid) {
                     val masonry = mode == RecentsController.LayoutMode.MASONRY
                     val cards = masonry || grid // the grid also shows snapshots
@@ -459,6 +476,9 @@ class Key2AccessibilityService : AccessibilityService() {
                     }
                 } else {
                     performGlobalAction(GLOBAL_ACTION_RECENTS)
+                    Log.d("Key2Toolbox", "openRecents: Overview requested ${android.os.SystemClock.uptimeMillis() - t0} ms after the press")
+                    // Revalidate the cached answer once the transition is under way, off the hot path.
+                    if (gridMode) mainHandler.postDelayed({ worker.execute { RecentsController.refreshLauncherHooked() } }, 3000L)
                 }
             } catch (t: Throwable) {
                 Log.e("Key2Toolbox", "openRecents failed", t)
@@ -582,6 +602,7 @@ class Key2AccessibilityService : AccessibilityService() {
     private fun scheduleWakeReconcile() {
         mainHandler.removeCallbacks(wakeReconcileRunnable)
         forceReconcile()
+        if (navNodeKnownAbsent()) return // no node on this unit: the delayed passes would only repeat the miss
         for (d in WAKE_RECONCILE_DELAYS_MS) mainHandler.postDelayed(wakeReconcileRunnable, d)
     }
 
@@ -604,6 +625,8 @@ class Key2AccessibilityService : AccessibilityService() {
         // its 24/7 watchdog from forking `dumpsys` every second (measured at
         // 176 ms CPU/s) by handing it keyguard transitions instead.
         KeyguardStateWriter.register(this)
+        worker.execute { RomFeatures.deactivateDuplicates(this) }
+        worker.execute { RecentsController.refreshLauncherHooked() } // warm the Recents path
         BatteryMeterController.sync(this)
 
         // Seed navDisabled from the real kernel state and reconcile.
@@ -737,7 +760,9 @@ class Key2AccessibilityService : AccessibilityService() {
     private fun navLockEnabled() = prefs?.getBoolean(KEY_NAV_LOCK, true) ?: true
     private fun gestureMode() = prefs?.getBoolean(KEY_NAV_GESTURE, false) ?: false
     private fun alwaysOff() = prefs?.getBoolean(KEY_NAV_ALWAYS_OFF, false) ?: false
-    private fun pinInputEnabled() = prefs?.getBoolean(KEY_PIN_INPUT, true) ?: true
+    /** The ROM's own Settings offers PIN input on the keyboard (see RomFeatures): it handles it, so we stay out. */
+    private val romPinInput: Boolean by lazy { RomFeatures.nativePinInput(this) }
+    private fun pinInputEnabled() = !romPinInput && (prefs?.getBoolean(KEY_PIN_INPUT, true) ?: true)
     private fun imeSuggestionsEnabled() = prefs?.getBoolean(KEY_IME_SUGGESTIONS, false) ?: false
 
     /**
@@ -1267,27 +1292,47 @@ class Key2AccessibilityService : AccessibilityService() {
         runRoot(if (enabled) "1" else "0")
     }
 
-    private fun runRoot(value: String) {
-        val script = if (value == "0") {
-            // Write 1 then 0 to bypass driver-level caching if the hardware was reset
-            "for d in /sys/class/input/event*; do " +
-                "if [ \"\$(cat \"\$d/device/name\" 2>/dev/null)\" = synaptics_dsx_2 ]; then " +
-                "echo 1 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "echo 0 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "fi; " +
-                "done"
-        } else {
-            // Write 0 then 1 to ensure it enables
-            "for d in /sys/class/input/event*; do " +
-                "if [ \"\$(cat \"\$d/device/name\" 2>/dev/null)\" = synaptics_dsx_2 ]; then " +
-                "echo 0 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "echo 1 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "fi; " +
-                "done"
+    /** True while a recent lookup found no nav node. Reads cached state only, so it is safe on the main thread. */
+    private fun navNodeKnownAbsent() =
+        navNode == null && navNodeMissAt != 0L &&
+            SystemClock.elapsedRealtime() - navNodeMissAt < NAV_NODE_RETRY_MS
+
+    /**
+     * Path of the 0dbutton node of the synaptics_dsx_2 input device, or null if this unit has none.
+     * Blocking root call on a cache miss, so worker thread only.
+     */
+    private fun resolveNavNode(): String? {
+        navNode?.let { return it }
+        if (navNodeKnownAbsent()) return null
+        val out = try {
+            RootShell.run(
+                "for d in /sys/class/input/event*; do " +
+                    "if [ \"\$(cat \"\$d/device/name\" 2>/dev/null)\" = synaptics_dsx_2 ]; then " +
+                    "echo \"\$d/device/0dbutton\"; break; " +
+                    "fi; " +
+                    "done"
+            ).outString.trim()
+        } catch (e: Exception) {
+            ""
         }
+        // Accept only the exact shape we asked for, so stray shell output never becomes a write target.
+        val node = out.takeIf { Regex("/sys/class/input/event[0-9]+/device/0dbutton").matches(it) }
+        navNode = node
+        navNodeMissAt = if (node == null) SystemClock.elapsedRealtime() else 0L
+        Log.d("Key2Toolbox", "resolveNavNode: ${node ?: "none on this unit"}")
+        return node
+    }
+
+    private fun runRoot(value: String) {
+        val node = resolveNavNode() ?: return // nothing to write on this unit (e.g. FTS touch panel)
+        // Write the opposite value first to bypass driver-level caching if the hardware was reset
+        val (first, second) = if (value == "0") "1" to "0" else "0" to "1"
+        val script = "echo $first > \"$node\" 2>/dev/null && echo $second > \"$node\" 2>/dev/null"
         try {
             val res = RootShell.run(script)
             Log.d("Key2Toolbox", "runRoot: value=$value, success=${res.success}, out=${res.outString}")
+            // A failed write usually means the event index changed (driver reload): look it up again next time.
+            if (!res.success) { navNode = null; navNodeMissAt = 0L }
         } catch (e: Exception) {
             Log.e("Key2Toolbox", "runRoot failed for value=$value", e)
         }

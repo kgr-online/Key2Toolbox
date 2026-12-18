@@ -26,6 +26,10 @@ object KbdLightController {
     }
 
     fun enable(context: Context, startLiveNow: Boolean): ShellResult {
+        // The ROM has its own adaptive keyboard backlight: never run a second one.
+        if (RomFeatures.nativeKeyboardBacklight(context)) {
+            return ShellResult(false, listOf("The ROM already provides adaptive keyboard backlight"))
+        }
         val result = AssetInstaller.installFromAsset(context, SCRIPT_NAME, TARGET)
         if (startLiveNow) {
             // Launch the installed script as a detached background process.

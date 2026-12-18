@@ -2,6 +2,22 @@
 
 All notable changes to Key2 Toolbox are documented here.
 
+## [Unreleased]
+
+## [5.7.0] - 2026-11-28
+
+### Added
+
+- **Recents (Grid): animation speed.** The two-row Grid Overview, which the LSPosed hook builds inside the launcher, now runs faster. The hook scales the animator duration of the launcher process only (Overview open, task launch and dismiss, the fallback Recents activity), on top of the system animator scale, and re-reads the factor each time Overview opens. New slider on the Recents screen, 25 to 150 %, default 60 %. Spring and fling animations are not affected. Only active in Grid mode.
+- **MGLRU switch (ZRAM screen).** Turns on the Multi-Gen LRU page-reclaim algorithm that the Key2 ROM ships disabled. It sets `persist.vendor.key2.mglru.enabled`, which the ROM's `key2-mglru.rc` applies to `/sys/kernel/mm/lru_gen/enabled` immediately and again at every boot, so no reboot is needed and the choice persists. If init does not react within a second, the app writes the sysfs file itself. The card only shows on kernels that expose `lru_gen`. Its effect on performance and battery is not assessed by the ROM.
+- **ZRAM: 2.5 GB size.** New option between 2 GB and 3 GB. 2560 MiB is what the Key2 vendor `post_boot` script configures on 5 GB+ units, so the stock size can now be restored from the app.
+
+### Changed
+
+- **Adaptive Keyboard Backlight, Lockscreen PIN on Keyboard and Double-Tap to Wake are hidden when the ROM provides them** (detected from the ROM Settings app). Toolbox no longer activates its copy and switches off what it had installed: the `kbd_light.sh` loop and boot script, the `dt2w.sh` boot script, and the PIN daemon, with the accessibility service ignoring the PIN preference. The ROM's own settings and touch/backlight nodes are not written.
+- **Boot scripts poll less.** The forced US Wi-Fi regdomain, Location Indicator Off and Extra Dim night-schedule scripts now read first and write only when the value drifted, re-check at growing intervals after boot and then slowly (Extra Dim sleeps until the next edge of its window, capped at 120 s) instead of waking every 30 to 60 s.
+- **Nav-button writes resolve the sysfs node once.** Every wake ran four passes (now, +0.6 s, +1.2 s, +2.5 s), each scanning all `/sys/class/input/event*` with a subshell and `cat` per device, about 0.7 s of CPU per wake measured on a unit with nine input devices. The `0dbutton` path is now looked up once and cached, a failed write drops the cache so a changed event index is found again, and on units with no `synaptics_dsx_2` device (the FTS touch panel) the miss is cached for five minutes and the wake passes are skipped. The log no longer reports `success=true` for a loop that matched nothing.
+
 ## [5.6.0] - 2026-10-31
 
 ### Added

@@ -6,7 +6,7 @@ import com.kgr.key2toolbox.core.RootShell
 import com.kgr.key2toolbox.core.ShellResult
 
 /**
- * ZRAM compression algorithm + size control: Off / 2GB / 3GB / 4GB.
+ * ZRAM compression algorithm + size control: Off / 2GB / 2.5GB / 3GB / 4GB.
  *
  * Persistence writes /data/adb/service.d/zram_size.sh from zram_template.sh
  * with __ALGO__ and __SIZE_MB__ substituted. Live apply runs
@@ -26,6 +26,7 @@ object ZramController {
         OFF(0, "Off"),
         GB1_5(1536, "1.5 GB"),
         GB2(2048, "2 GB"),
+        GB2_5(2560, "2.5 GB"), // size the Key2 vendor script uses for >=5 GB RAM
         GB3(3072, "3 GB"),
         GB4(4096, "4 GB");
 

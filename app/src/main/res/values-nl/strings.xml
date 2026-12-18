@@ -815,4 +815,14 @@
     <string name="battery_meter_notify">Livemelding</string>
     <string name="battery_meter_ma">Stroom wordt gemeld in mA</string>
     <string name="battery_meter_ma_desc">Schakel dit in als het vermogen 1000 keer te klein of te groot lijkt: sommige kernels melden milliampère waar Android microampère verwacht.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU is een nieuwer algoritme voor het terugwinnen van pagina\'s, teruggeporteerd naar deze kernel, bedoeld om betere keuzes te maken over wat wordt verwijderd bij weinig geheugen. De ROM laat het uit omdat het effect op prestaties en accu niet is beoordeeld; er is niet bekend dat het iets kapotmaakt. De keuze wordt opgeslagen in persist.vendor.key2.mglru.enabled, direct toegepast en blijft behouden na een herstart.</string>
+    <string name="mglru_live_state">Kernelstatus: %1$s</string>
+    <string name="mglru_state_on">Aan</string>
+    <string name="mglru_state_off">Uit</string>
+    <string name="status_mglru_on">MGLRU ingeschakeld.</string>
+    <string name="status_mglru_off">MGLRU uitgeschakeld.</string>
+    <string name="status_mglru_failed">De kernel heeft de wijziging niet geaccepteerd.</string>
+    <string name="recents_grid_anim_title">Snelheid van de overzichtsanimatie</string>
+    <string name="recents_grid_anim_desc">Duur van de overzichtsanimaties als percentage van normaal; minder is sneller. Schaalt de animatorduur van de launcher (overzicht openen, apps daar starten en verwijderen) bovenop de animatieschaal van het systeem. Geldt bij de volgende keer dat het overzicht opent.</string>
 </resources>
