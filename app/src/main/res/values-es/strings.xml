@@ -71,8 +71,8 @@
     <string name="subtitle_key_remap">Tecla de Moneda o Conveniencia remapeada a Ctrl</string>
     <string name="title_kbd_light">Retroiluminación adaptativa del teclado</string>
     <string name="subtitle_kbd_light">Atenuación automática según el brillo de pantalla</string>
-    <string name="title_nav_lock">Bloqueo de navegación del teclado</string>
-    <string name="subtitle_nav_lock">Evita pulsaciones de navegación accidentales</string>
+    <string name="title_nav_lock">Navegación</string>
+    <string name="subtitle_nav_lock">Teclas, barra y gestos</string>
     <string name="title_pin_keyboard">PIN de bloqueo en el teclado</string>
     <string name="subtitle_pin_keyboard">Escribe tu PIN con las teclas físicas</string>
     <string name="title_ime_block">Bloqueo de teclado por app</string>
@@ -171,12 +171,18 @@
     <string name="status_kbd_light_enabled">Retroiluminación del teclado activada. Persistido: %1$s.</string>
     <string name="status_kbd_light_disabled">Retroiluminación del teclado desactivada. Persistido: %1$s.</string>
     <string name="desc_pin_keyboard">Escribe tu PIN de bloqueo con el teclado físico. Los dígitos se asignan al estilo de un teclado de marcado telefónico: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Intro confirma, Retroceso borra. No necesita root - usa solo el servicio de accesibilidad.</string>
-    <string name="nav_lock_intro">Evita pulsaciones accidentales de Atrás / Inicio / Recientes mientras se muestra el teclado. Elige un modo a continuación.</string>
-    <string name="nav_lock_toggle">Bloqueo de navegación del teclado</string>
-    <string name="nav_lock_gesture_desc">Doble toque en Atrás (mantiene el botón): mientras escribes, un solo toque en Atrás se ignora - solo un doble toque lo activa. Solo Atrás funciona así; Android no permite que una app bloquee Inicio/Recientes. Desactivado = los tres botones se deshabilitan por completo mientras escribes (necesita root).</string>
-    <string name="nav_lock_gesture_toggle">Doble toque en Atrás</string>
-    <string name="nav_lock_always_off_desc">Deshabilitar botones de navegación SIEMPRE: mantiene Atrás / Inicio / Recientes deshabilitados de forma permanente, no solo mientras escribes. Navega con gestos en su lugar. Anula los modos anteriores; desactívalo para restaurar los botones. Necesita root.</string>
-    <string name="nav_lock_always_off_toggle">Deshabilitar SIEMPRE</string>
+    <string name="nav_lock_intro">Elige cómo navegas. Con el Toolbelt activado es automático; sin él, elige un modo abajo.</string>
+    <string name="nav_policy_belt_on">El Toolbelt está activado, así que la navegación lo sigue. Mientras se muestra: teclas capacitivas bloqueadas, barra en pantalla activada, navegación por gestos activada y su sugerencia oculta. Mientras está oculto (apps a pantalla completa, pantalla de bloqueo): las teclas vuelven a funcionar y la barra en pantalla desaparece.</string>
+    <string name="nav_policy_mode_head">Sin el Toolbelt</string>
+    <string name="nav_policy_mode_system">Dejar al sistema</string>
+    <string name="nav_policy_mode_system_desc">Toolbox no cambia nada.</string>
+    <string name="nav_policy_mode_physical">Teclas físicas</string>
+    <string name="nav_policy_mode_physical_desc">Funcionan las teclas capacitivas; sin barra en pantalla ni gestos.</string>
+    <string name="nav_policy_mode_gestures">Gestos</string>
+    <string name="nav_policy_mode_gestures_desc">Navegación por gestos; las teclas capacitivas quedan bloqueadas.</string>
+    <string name="nav_policy_mode_three">Tres botones</string>
+    <string name="nav_policy_mode_three_desc">Atrás / Inicio / Recientes en pantalla; las teclas capacitivas quedan bloqueadas.</string>
+    <string name="nav_policy_root_note">Requiere root. Tus ajustes se restauran al elegir \"Dejar al sistema\" o al detenerse el servicio de accesibilidad.</string>
     <string name="dt2w_intro">Aplica con la pantalla ENCENDIDA para que el gesto se configure al suspender.</string>
     <string name="status_dt2w_enabled">DT2W activado. Persistido: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W desactivado. Persistido: %1$s.</string>
@@ -586,6 +592,8 @@
     <string name="toolbelt_restart_systemui">Reiniciar el launcher</string>
     <string name="toolbelt_privacy_indicator">Ocultar el icono de privacidad de ubicación</string>
     <string name="toolbelt_privacy_indicator_hint">Cada vez que una app lee tu ubicación, Android vuelve a forzar brevemente la barra de navegación sobre la app a pantalla completa para mostrar el icono de ubicación en la barra de estado. Esto desactiva ese icono en todo el sistema (device_config privacy location_indicators_enabled = false) y congela la sincronización de flags para que sobreviva a un reinicio. Concesiones: pierdes el aviso visual de que una app está usando el GPS, y ningún otro flag de device_config se actualizará desde el servidor. Los iconos de micrófono y cámara no se ven afectados. Necesita root.</string>
+    <string name="toolbelt_privacy_cammic">Suprimir el chip de cámara y micrófono</string>
+    <string name="toolbelt_privacy_cammic_hint">Apaga el punto verde y el chip que Android muestra mientras una app usa la cámara o el micrófono (device_config privacy camera_mic_icons_enabled = false) y congela la sincronización de flags para que sobreviva a un reinicio. Contrapartida: pierdes el aviso visual de que algo está grabando, así que úsalo solo si lo vigilas por tu cuenta. El icono de ubicación tiene su propio interruptor arriba.</string>
     <string name="toolbelt_debug_hint">¿La barra de navegación no se oculta después de activarlo? Ejecuta: adb logcat | grep Key2Toolbox-Xposed y cada hook registra si se ha enganchado. Los nombres de clase del launcher pueden cambiar entre versiones de LineageOS; hace falta reiniciar el launcher para que la barra de navegación se recoloque.</string>
     <string name="toolbelt_per_app_visibility_title">Cuando la app está a pantalla completa</string>
     <string name="toolbelt_per_app_vis_default">Usar el ajuste global</string>
@@ -627,6 +635,8 @@
     <string name="recents_slim_anim_duration">Duración de la animación</string>
     <string name="recents_slim_anim_off">Desactivada</string>
     <string name="recents_slim_anim_hint">Multiplica el tiempo base y sigue la escala de animación del sistema (Opciones de desarrollador). 100% iguala la velocidad del sistema.</string>
+    <string name="recents_keep_toolbox_title">Mantener Toolbox en ejecución</string>
+    <string name="recents_keep_toolbox_desc">Cerrar todo omite Toolbox, y descartar su propia tarjeta solo la quita de la lista. Detener la app desactivaría su servicio de accesibilidad.</string>
     <string name="recents_slim_corner_grid">Radio de esquinas de la cuadrícula</string>
     <string name="recents_slim_corner_quilt">Radio de esquinas del mosaico</string>
     <string name="recents_slim_corner_square">Cuadradas</string>
@@ -781,7 +791,6 @@
     <string name="title_qr_enlarger">Ampliador QR y Aztec</string>
     <string name="subtitle_qr_enlarger">Detecta y muestra códigos QR a pantalla completa al brillo máximo</string>
     <string name="qr_enlarger_desc">Escanea la pantalla actual buscando códigos QR o Aztec (por ejemplo en billetes de tren, tarjetas de embarque, etc.), los amplía a pantalla completa sobre un fondo blanco puro al 100% de brillo y desactiva temporalmente el Atenuado adicional. Al tocar la pantalla o pulsar cualquier tecla física, se cierra y se restablecen los ajustes anteriores.</string>
-    <string name="qr_enlarger_test_button">Probar ahora</string>
     <string name="qr_enlarger_trigger_title">Cómo activarlo</string>
     <string name="qr_enlarger_trigger_desc">Asígnalo a un deslizamiento o pulsación larga de borde en Gestos.</string>
 
@@ -806,7 +815,6 @@
 
     <!-- Battery Meter -->
     <string name="title_battery_meter">Medidor de batería</string>
-    <string name="subtitle_battery_meter">Potencia, corriente, voltaje y temperatura en vivo, con notificación opcional</string>
     <string name="battery_meter_intro">Lecturas en vivo del medidor de la batería. Una potencia negativa es el teléfono consumiendo de la batería; positiva es energía entrando en ella. Al cargar, es lo que llega a la celda, no lo que entrega el cargador.</string>
     <string name="battery_meter_channel">Medidor de batería</string>
     <string name="battery_meter_charging">Cargando</string>
@@ -822,4 +830,14 @@
     <string name="battery_meter_notify">Notificación en vivo</string>
     <string name="battery_meter_ma">La corriente se reporta en mA</string>
     <string name="battery_meter_ma_desc">Actívalo si la potencia sale 1000 veces menor o mayor de lo esperado: algunos kernels reportan miliamperios donde Android espera microamperios.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU es un algoritmo de reclamación de páginas más reciente, portado a este kernel, pensado para mejorar qué se expulsa cuando falta memoria. La ROM lo deja desactivado porque no se ha evaluado su efecto en rendimiento y batería; no se sabe que rompa nada. La elección se guarda en persist.vendor.key2.mglru.enabled, se aplica al instante y se conserva tras reiniciar.</string>
+    <string name="mglru_live_state">Estado del kernel: %1$s</string>
+    <string name="mglru_state_on">Activado</string>
+    <string name="mglru_state_off">Desactivado</string>
+    <string name="status_mglru_on">MGLRU activado.</string>
+    <string name="status_mglru_off">MGLRU desactivado.</string>
+    <string name="status_mglru_failed">El kernel no aceptó el cambio.</string>
+    <string name="recents_grid_anim_title">Velocidad de la animación de Recientes</string>
+    <string name="recents_grid_anim_desc">Duración de las animaciones de Recientes como porcentaje de lo normal; menos es más rápido. Escala la duración de los animadores del launcher (abrir Recientes, abrir y descartar apps desde ahí) además de la escala de animación del sistema. Se aplica la próxima vez que abras Recientes.</string>
 </resources>

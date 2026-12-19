@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Currency- of Convenience-toets omgezet naar Ctrl</string>
     <string name="title_kbd_light">Adaptieve toetsenbordverlichting</string>
     <string name="subtitle_kbd_light">Automatisch dimmen met schermhelderheid</string>
-    <string name="title_nav_lock">Toetsenbord Nav Lock</string>
-    <string name="subtitle_nav_lock">Voorkom onbedoelde nav-toetsen</string>
+    <string name="title_nav_lock">Navigatie</string>
+    <string name="subtitle_nav_lock">Toetsen, balk en gebaren</string>
     <string name="title_pin_keyboard">Vergrendelscherm-PIN op toetsenbord</string>
     <string name="subtitle_pin_keyboard">Typ je PIN op de hardwaretoetsen</string>
     <string name="title_ime_block">Toetsenbordblokkade per app</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Toetsenbordverlichting ingeschakeld. Bewaard: %1$s.</string>
     <string name="status_kbd_light_disabled">Toetsenbordverlichting uitgeschakeld. Bewaard: %1$s.</string>
     <string name="desc_pin_keyboard">Typ je vergrendelscherm-PIN op het fysieke toetsenbord. Cijfers volgen de indeling van een telefoonkiestoetsenbord: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Enter bevestigt, Backspace verwijdert. Geen root nodig - gebruikt alleen de toegankelijkheidsservice.</string>
-    <string name="nav_lock_intro">Voorkomt onbedoelde Terug-/Home-/Recents-drukken terwijl het toetsenbord wordt getoond. Kies hieronder een modus.</string>
-    <string name="nav_lock_toggle">Toetsenbord Nav Lock</string>
-    <string name="nav_lock_gesture_desc">Dubbeltik Terug (knop behouden): tijdens het typen wordt een enkele tik op Terug genegeerd - alleen een dubbeltik activeert hem. Alleen Terug werkt op deze manier; Android laat een app Home/Recents niet blokkeren. Uit = alle drie de knoppen zijn volledig uitgeschakeld tijdens het typen (root vereist).</string>
-    <string name="nav_lock_gesture_toggle">Dubbeltik Terug</string>
-    <string name="nav_lock_always_off_desc">Nav-knoppen ALTIJD uitschakelen: houdt Terug/Home/Recents permanent uitgeschakeld, niet alleen tijdens het typen. Navigeer in plaats daarvan met gebaren. Overschrijft de bovenstaande modi; schakel uit om de knoppen te herstellen. Root vereist.</string>
-    <string name="nav_lock_always_off_toggle">ALTIJD uitschakelen</string>
+    <string name="nav_lock_intro">Bepaalt hoe je navigeert. Met de Toolbelt aan gaat dat automatisch; zonder kies je hieronder een modus.</string>
+    <string name="nav_policy_belt_on">De Toolbelt staat aan, dus de navigatie volgt hem. Zolang hij zichtbaar is: capacitieve toetsen geblokkeerd, balk op het scherm aan, gebarennavigatie aan en de hint verborgen. Zolang hij verborgen is (apps op volledig scherm, vergrendelscherm): de toetsen werken weer en de balk op het scherm verdwijnt.</string>
+    <string name="nav_policy_mode_head">Zonder de Toolbelt</string>
+    <string name="nav_policy_mode_system">Aan het systeem overlaten</string>
+    <string name="nav_policy_mode_system_desc">Toolbox verandert niets.</string>
+    <string name="nav_policy_mode_physical">Fysieke toetsen</string>
+    <string name="nav_policy_mode_physical_desc">De capacitieve toetsen werken; geen balk op het scherm en geen gebaren.</string>
+    <string name="nav_policy_mode_gestures">Gebaren</string>
+    <string name="nav_policy_mode_gestures_desc">Gebarennavigatie; de capacitieve toetsen zijn geblokkeerd.</string>
+    <string name="nav_policy_mode_three">Drie knoppen</string>
+    <string name="nav_policy_mode_three_desc">Terug / Home / Recent op het scherm; de capacitieve toetsen zijn geblokkeerd.</string>
+    <string name="nav_policy_root_note">Vereist root. Je eigen instellingen komen terug als je \"Aan het systeem overlaten\" kiest of de toegankelijkheidsservice stopt.</string>
     <string name="dt2w_intro">Pas toe met het scherm AAN zodat het gebaar wordt geconfigureerd bij het in slaap gaan.</string>
     <string name="status_dt2w_enabled">DT2W ingeschakeld. Bewaard: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W uitgeschakeld. Bewaard: %1$s.</string>
@@ -584,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Launcher herstarten</string>
     <string name="toolbelt_privacy_indicator">Het privacypictogram voor locatie onderdrukken</string>
     <string name="toolbelt_privacy_indicator_hint">Elke keer dat een app je locatie opvraagt, dwingt Android de navigatiebalk kort terug boven de huidige schermvullende app om het locatiepictogram in de statusbalk te tonen. Dit schakelt dat pictogram systeembreed uit (device_config privacy location_indicators_enabled = false) en bevriest de flag-synchronisatie zodat het een herstart overleeft. Nadelen: je verliest de visuele aanwijzing dat een app gps gebruikt, en geen enkele andere device_config-flag wordt nog vanaf de server bijgewerkt. De microfoon- en camerapictogrammen worden niet beïnvloed. Vereist root.</string>
+    <string name="toolbelt_privacy_cammic">Camera- en microfoonchip verbergen</string>
+    <string name="toolbelt_privacy_cammic_hint">Zet de groene stip en de chip uit die Android toont terwijl een app de camera of microfoon gebruikt (device_config privacy camera_mic_icons_enabled = false) en bevriest de feature-flagsynchronisatie zodat het een herstart overleeft. Nadeel: je verliest de zichtbare waarschuwing dat iets opneemt; gebruik het alleen als je dat zelf in de gaten houdt. Het locatiepictogram heeft hierboven een eigen schakelaar.</string>
     <string name="toolbelt_debug_hint">Verdwijnt de navigatiebalk niet na inschakelen? Voer uit: adb logcat | grep Key2Toolbox-Xposed en elke hook logt of hij is aangehaakt. De klassennamen van de launcher kunnen verschillen tussen LineageOS-builds; een herstart van de launcher is nodig om de navigatiebalk opnieuw in te delen.</string>
     <string name="settings_import_script_modules_restored"> Ook hersteld en live toegepast: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -607,6 +615,8 @@
     <string name="recents_slim_anim_duration">Animatieduur</string>
     <string name="recents_slim_anim_off">Uit</string>
     <string name="recents_slim_anim_hint">Vermenigvuldigt de basistijd en volgt de systeemanimatieschaal (Ontwikkelaarsopties). 100% komt overeen met de systeemsnelheid.</string>
+    <string name="recents_keep_toolbox_title">Toolbox laten draaien</string>
+    <string name="recents_keep_toolbox_desc">Alles sluiten slaat Toolbox over, en het verwijderen van de eigen kaart haalt alleen de kaart weg. Het stoppen van de app zou de toegankelijkheidsservice uitschakelen.</string>
     <string name="recents_slim_corner_grid">Hoekradius van het raster</string>
     <string name="recents_slim_corner_quilt">Hoekradius van het mozaïek</string>
     <string name="recents_slim_corner_square">Vierkant</string>
@@ -778,7 +788,6 @@
     <string name="title_qr_enlarger">QR-/Aztec-vergroter</string>
     <string name="subtitle_qr_enlarger">Barcodes herkennen en op volledig scherm tonen met maximale helderheid</string>
     <string name="qr_enlarger_desc">Zoekt op het huidige scherm naar QR- of Aztec-codes (bijv. treinkaartjes, instapkaarten, klantenkaarten), toont ze vergroot op een zuiver witte achtergrond met 100% helderheid en schakelt Extra Dim tijdelijk uit. Tikken of op een fysieke toets drukken sluit de weergave en herstelt je vorige weergave-instellingen.</string>
-    <string name="qr_enlarger_test_button">Nu testen</string>
     <string name="qr_enlarger_trigger_title">Hoe te activeren</string>
     <string name="qr_enlarger_trigger_desc">Wijs het toe aan een veegbeweging of lang indrukken aan de rand in Gebaren.</string>
     <string name="title_airplane_scheduler">Vliegtuigmodus-planner</string>
@@ -799,7 +808,6 @@
     <string name="airplane_unskip">Overslaan ongedaan maken</string>
     <string name="airplane_delete">Verwijderen</string>
     <string name="title_battery_meter">Batterijmeter</string>
-    <string name="subtitle_battery_meter">Live vermogen, stroom, spanning en temperatuur, met optionele melding</string>
     <string name="battery_meter_intro">Live metingen van de batterijmeter. Een negatief vermogen betekent dat de telefoon uit de batterij put; positief dat er energie in stroomt. Tijdens het laden is dit wat de cel bereikt, niet wat de lader levert.</string>
     <string name="battery_meter_channel">Batterijmeter</string>
     <string name="battery_meter_charging">Opladen</string>
@@ -815,4 +823,14 @@
     <string name="battery_meter_notify">Livemelding</string>
     <string name="battery_meter_ma">Stroom wordt gemeld in mA</string>
     <string name="battery_meter_ma_desc">Schakel dit in als het vermogen 1000 keer te klein of te groot lijkt: sommige kernels melden milliampère waar Android microampère verwacht.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU is een nieuwer algoritme voor het terugwinnen van pagina\'s, teruggeporteerd naar deze kernel, bedoeld om betere keuzes te maken over wat wordt verwijderd bij weinig geheugen. De ROM laat het uit omdat het effect op prestaties en accu niet is beoordeeld; er is niet bekend dat het iets kapotmaakt. De keuze wordt opgeslagen in persist.vendor.key2.mglru.enabled, direct toegepast en blijft behouden na een herstart.</string>
+    <string name="mglru_live_state">Kernelstatus: %1$s</string>
+    <string name="mglru_state_on">Aan</string>
+    <string name="mglru_state_off">Uit</string>
+    <string name="status_mglru_on">MGLRU ingeschakeld.</string>
+    <string name="status_mglru_off">MGLRU uitgeschakeld.</string>
+    <string name="status_mglru_failed">De kernel heeft de wijziging niet geaccepteerd.</string>
+    <string name="recents_grid_anim_title">Snelheid van de overzichtsanimatie</string>
+    <string name="recents_grid_anim_desc">Duur van de overzichtsanimaties als percentage van normaal; minder is sneller. Schaalt de animatorduur van de launcher (overzicht openen, apps daar starten en verwijderen) bovenop de animatieschaal van het systeem. Geldt bij de volgende keer dat het overzicht opent.</string>
 </resources>

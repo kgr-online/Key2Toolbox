@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Tecla de moneda o de conveniència remapada a Ctrl</string>
     <string name="title_kbd_light">Retroil·luminació adaptativa del teclat</string>
     <string name="subtitle_kbd_light">Atenuació automàtica segons la brillantor de la pantalla</string>
-    <string name="title_nav_lock">Bloqueig de navegació del teclat</string>
-    <string name="subtitle_nav_lock">Evita prémer botons de navegació per accident</string>
+    <string name="title_nav_lock">Navegació</string>
+    <string name="subtitle_nav_lock">Tecles, barra i gestos</string>
     <string name="title_pin_keyboard">PIN de bloqueig de pantalla amb el teclat</string>
     <string name="subtitle_pin_keyboard">Escriu el PIN amb les tecles físiques</string>
     <string name="title_ime_block">Bloqueig de teclat per aplicació</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Retroil·luminació del teclat activada. Persistit: %1$s.</string>
     <string name="status_kbd_light_disabled">Retroil·luminació del teclat desactivada. Persistit: %1$s.</string>
     <string name="desc_pin_keyboard">Escriu el PIN de bloqueig de pantalla amb el teclat físic. Els dígits es mapen a l\'estil de teclat telefònic: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Retorn confirma, Retrocés esborra. No cal root - només fa servir el servei d\'accessibilitat.</string>
-    <string name="nav_lock_intro">Evita prémer per accident Enrere / Inici / Recents mentre es mostra el teclat. Tria un mode a continuació.</string>
-    <string name="nav_lock_toggle">Bloqueig de navegació del teclat</string>
-    <string name="nav_lock_gesture_desc">Doble toc a Enrere (manté el botó): mentre escrius, un sol toc a Enrere s\'ignora - només un doble toc l\'activa. Només Enrere funciona així; Android no permet que una app bloquegi Inici/Recents. Desactivat = els tres botons queden completament desactivats mentre escrius (cal root).</string>
-    <string name="nav_lock_gesture_toggle">Doble toc a Enrere</string>
-    <string name="nav_lock_always_off_desc">Desactiva els botons de navegació SEMPRE: manté Enrere / Inici / Recents desactivats permanentment, no només mentre escrius. Navega amb gestos en lloc d\'això. Substitueix els modes anteriors; desactiva-ho per restaurar els botons. Cal root.</string>
-    <string name="nav_lock_always_off_toggle">Desactiva SEMPRE</string>
+    <string name="nav_lock_intro">Tria com navegues. Amb el Toolbelt activat és automàtic; sense ell, tria un mode a sota.</string>
+    <string name="nav_policy_belt_on">El Toolbelt està activat, així que la navegació el segueix. Mentre es mostra: tecles capacitives bloquejades, barra en pantalla activada, navegació per gestos activada i el seu suggeriment ocult. Mentre està ocult (apps a pantalla completa, pantalla de bloqueig): les tecles tornen a funcionar i la barra en pantalla desapareix.</string>
+    <string name="nav_policy_mode_head">Sense el Toolbelt</string>
+    <string name="nav_policy_mode_system">Deixa-ho al sistema</string>
+    <string name="nav_policy_mode_system_desc">Toolbox no canvia res.</string>
+    <string name="nav_policy_mode_physical">Tecles físiques</string>
+    <string name="nav_policy_mode_physical_desc">Funcionen les tecles capacitives; sense barra en pantalla ni gestos.</string>
+    <string name="nav_policy_mode_gestures">Gestos</string>
+    <string name="nav_policy_mode_gestures_desc">Navegació per gestos; les tecles capacitives queden bloquejades.</string>
+    <string name="nav_policy_mode_three">Tres botons</string>
+    <string name="nav_policy_mode_three_desc">Enrere / Inici / Recents en pantalla; les tecles capacitives queden bloquejades.</string>
+    <string name="nav_policy_root_note">Requereix root. Els teus ajustos es restauren en triar \"Deixa-ho al sistema\" o en aturar-se el servei d\'accessibilitat.</string>
     <string name="dt2w_intro">Aplica-ho amb la pantalla ENCESA perquè el gest es configuri en suspendre.</string>
     <string name="status_dt2w_enabled">DT2W activat. Persistit: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W desactivat. Persistit: %1$s.</string>
@@ -584,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Reinicia el launcher</string>
     <string name="toolbelt_privacy_indicator">Amaga la icona de privadesa d\'ubicació</string>
     <string name="toolbelt_privacy_indicator_hint">Cada cop que una app llegeix la teva ubicació, Android torna a forçar breument la barra de navegació sobre l\'app a pantalla completa per mostrar la icona d\'ubicació a la barra d\'estat. Això desactiva aquesta icona a tot el sistema (device_config privacy location_indicators_enabled = false) i congela la sincronització de flags perquè sobrevisqui a un reinici. Compromisos: perds l\'avís visual que una app està usant el GPS, i cap altre flag de device_config s\'actualitzarà des del servidor. Les icones de micròfon i càmera no es veuen afectades. Cal root.</string>
+    <string name="toolbelt_privacy_cammic">Suprimeix el xip de càmera i micròfon</string>
+    <string name="toolbelt_privacy_cammic_hint">Apaga el punt verd i el xip que Android mostra mentre una app fa servir la càmera o el micròfon (device_config privacy camera_mic_icons_enabled = false) i congela la sincronització de flags perquè sobrevisqui a un reinici. Contrapartida: perds l\'avís visual que alguna cosa està gravant, així que fes-lo servir només si ho vigiles pel teu compte. La icona d\'ubicació té el seu propi interruptor a dalt.</string>
     <string name="toolbelt_debug_hint">La barra de navegació no s\'amaga després d\'activar-ho? Executa: adb logcat | grep Key2Toolbox-Xposed i cada hook registra si s\'ha enganxat. Els noms de classe del launcher poden canviar entre versions de LineageOS; cal reiniciar el launcher perquè la barra de navegació es torni a col·locar.</string>
     <string name="settings_import_script_modules_restored"> També restaurats i aplicats en directe: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -607,6 +615,8 @@
     <string name="recents_slim_anim_duration">Durada de l\'animació</string>
     <string name="recents_slim_anim_off">Desactivada</string>
     <string name="recents_slim_anim_hint">Multiplica el temps base i segueix l\'escala d\'animació del sistema (Opcions de desenvolupador). 100% iguala la velocitat del sistema.</string>
+    <string name="recents_keep_toolbox_title">Mantén Toolbox en execució</string>
+    <string name="recents_keep_toolbox_desc">Tanca-ho tot omet Toolbox, i descartar la seva targeta només la treu de la llista. Aturar l\'app desactivaria el seu servei d\'accessibilitat.</string>
     <string name="recents_slim_corner_grid">Radi de les cantonades de la quadrícula</string>
     <string name="recents_slim_corner_quilt">Radi de les cantonades del mosaic</string>
     <string name="recents_slim_corner_square">Quadrades</string>
@@ -778,7 +788,6 @@
     <string name="title_qr_enlarger">Ampliador QR i Aztec</string>
     <string name="subtitle_qr_enlarger">Detecta i mostra codis QR a pantalla completa a la màxima brillantor</string>
     <string name="qr_enlarger_desc">Escaneja la pantalla actual cercant codis QR o Aztec (per exemple a bitllets de tren, targetes d\'embarcament, etc.), els amplia a pantalla completa sobre un fons blanc pur al 100% de brillantor i desactiva temporalment l\'Atenuació addicional. En tocar la pantalla o prémer qualsevol tecla física, es tanca i es restableixen els paràmetres anteriors.</string>
-    <string name="qr_enlarger_test_button">Provar ara</string>
     <string name="qr_enlarger_trigger_title">Com activar-lo</string>
     <string name="qr_enlarger_trigger_desc">Assigna\'l a un lliscament o pulsació llarga de vora a Gestos.</string>
 
@@ -803,7 +812,6 @@
 
     <!-- Battery Meter -->
     <string name="title_battery_meter">Mesurador de bateria</string>
-    <string name="subtitle_battery_meter">Potència, corrent, voltatge i temperatura en directe, amb notificació opcional</string>
     <string name="battery_meter_intro">Lectures en directe del mesurador de la bateria. Una potència negativa és el telèfon consumint de la bateria; positiva és energia entrant-hi. En carregar, és el que arriba a la cel·la, no el que lliura el carregador.</string>
     <string name="battery_meter_channel">Mesurador de bateria</string>
     <string name="battery_meter_charging">Carregant</string>
@@ -819,4 +827,14 @@
     <string name="battery_meter_notify">Notificació en directe</string>
     <string name="battery_meter_ma">El corrent es reporta en mA</string>
     <string name="battery_meter_ma_desc">Activa-ho si la potència surt 1000 vegades menor o major del que toca: alguns kernels reporten mil·liamperes on Android espera microamperes.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU és un algorisme de reclamació de pàgines més recent, portat a aquest nucli, pensat per millorar què s\'expulsa quan falta memòria. La ROM el deixa desactivat perquè no s\'ha avaluat el seu efecte en rendiment i bateria; no se sap que trenqui res. L\'elecció es desa a persist.vendor.key2.mglru.enabled, s\'aplica a l\'instant i es conserva després de reiniciar.</string>
+    <string name="mglru_live_state">Estat del nucli: %1$s</string>
+    <string name="mglru_state_on">Activat</string>
+    <string name="mglru_state_off">Desactivat</string>
+    <string name="status_mglru_on">MGLRU activat.</string>
+    <string name="status_mglru_off">MGLRU desactivat.</string>
+    <string name="status_mglru_failed">El nucli no ha acceptat el canvi.</string>
+    <string name="recents_grid_anim_title">Velocitat de l\'animació de Recents</string>
+    <string name="recents_grid_anim_desc">Durada de les animacions de Recents com a percentatge del normal; menys és més ràpid. Escala la durada dels animadors del launcher (obrir Recents, obrir i descartar apps des d\'allà) a més de l\'escala d\'animació del sistema. S\'aplica la propera vegada que obris Recents.</string>
 </resources>

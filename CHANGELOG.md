@@ -2,6 +2,67 @@
 
 All notable changes to Key2 Toolbox are documented here.
 
+## [Unreleased]
+
+## [5.8.1] - 2026-12-01
+
+### Added
+
+- **Adaptive launcher icon** with a monochrome layer for themed icons.
+
+### Changed
+
+- **The key light follows the BlackBerry Settings option** (adaptive or fixed brightness) instead of a fixed maximum, and updates live when you change it or the screen brightness. It stays off with "only when pressed", which cannot be reproduced here.
+
+## [5.8] - 2026-11-30
+
+### Added
+
+- **Navigation (Display tab), replacing Keyboard Nav Lock, and holding the Toolbelt.** With the Toolbelt on, its visibility drives the rest: while it shows, the capacitive keys are blocked, the on-screen bar and gesture navigation are on and the gesture hint is hidden; while it is hidden (fullscreen apps, lockscreen) the keys work again. With it off, pick Leave to the system, Physical keys, Gestures or Three buttons. Your own bar, mode and hint are restored when you leave a mode or the service stops. Root.
+- **Capacitive keys light up again while they are active under the on-screen bar** (the ROM forces their light off whenever that bar is on).
+- **Suppress the camera and microphone chip** (Toolbelt screen), next to the location one.
+
+### Changed
+
+- System back gesture under a side strip is off by default.
+- QR / Aztec Enlarger: removed the "Test now" card.
+- The bar, mode and hint never follow fullscreen: each change makes Launcher3 restart.
+
+### Removed
+
+- The keyboard Nav Lock modes (block while typing, double-tap Back, Disable ALWAYS).
+
+## [5.7.2] - 2026-11-30
+
+### Changed
+
+- **Battery meter moved into the Battery card of the Info tab** (power, charge state, current, energy, time to full, notification switch). The separate System screen is gone.
+- **Telemetry Block enrolls newly detected apps on its own** at boot, after an app is installed or removed, and hourly, like "Block all telemetry now". Apps you untick by hand stay out.
+
+### Fixed
+
+- Lists keep their scroll position when you go back from a section.
+
+## [5.7.1] - 2026-11-30
+
+### Added
+
+- **Recents: keep Toolbox running on Close all.** Close all, and dismissing Toolbox's own card, no longer force-stop Toolbox. Android switches off the accessibility service of a force-stopped app, so Recents used to disable the service it runs in. Toolbox's task is now only removed from the list. New switch on the Recents screen, on by default, shown with the Slim List, Masonry and standalone Grid overlays.
+
+## [5.7.0] - 2026-11-28
+
+### Added
+
+- **Recents (Grid): animation speed.** The two-row Grid Overview, which the LSPosed hook builds inside the launcher, now runs faster. The hook scales the animator duration of the launcher process only (Overview open, task launch and dismiss, the fallback Recents activity), on top of the system animator scale, and re-reads the factor each time Overview opens. New slider on the Recents screen, 25 to 150 %, default 60 %. Spring and fling animations are not affected. Only active in Grid mode.
+- **MGLRU switch (ZRAM screen).** Turns on the Multi-Gen LRU page-reclaim algorithm that the Key2 ROM ships disabled. It sets `persist.vendor.key2.mglru.enabled`, which the ROM's `key2-mglru.rc` applies to `/sys/kernel/mm/lru_gen/enabled` immediately and again at every boot, so no reboot is needed and the choice persists. If init does not react within a second, the app writes the sysfs file itself. The card only shows on kernels that expose `lru_gen`. Its effect on performance and battery is not assessed by the ROM.
+- **ZRAM: 2.5 GB size.** New option between 2 GB and 3 GB. 2560 MiB is what the Key2 vendor `post_boot` script configures on 5 GB+ units, so the stock size can now be restored from the app.
+
+### Changed
+
+- **Adaptive Keyboard Backlight, Lockscreen PIN on Keyboard and Double-Tap to Wake are hidden when the ROM provides them** (detected from the ROM Settings app). Toolbox no longer activates its copy and switches off what it had installed: the `kbd_light.sh` loop and boot script, the `dt2w.sh` boot script, and the PIN daemon, with the accessibility service ignoring the PIN preference. The ROM's own settings and touch/backlight nodes are not written.
+- **Boot scripts poll less.** The forced US Wi-Fi regdomain, Location Indicator Off and Extra Dim night-schedule scripts now read first and write only when the value drifted, re-check at growing intervals after boot and then slowly (Extra Dim sleeps until the next edge of its window, capped at 120 s) instead of waking every 30 to 60 s.
+- **Nav-button writes resolve the sysfs node once.** Every wake ran four passes (now, +0.6 s, +1.2 s, +2.5 s), each scanning all `/sys/class/input/event*` with a subshell and `cat` per device, about 0.7 s of CPU per wake measured on a unit with nine input devices. The `0dbutton` path is now looked up once and cached, a failed write drops the cache so a changed event index is found again, and on units with no `synaptics_dsx_2` device (the FTS touch panel) the miss is cached for five minutes and the wake passes are skipped. The log no longer reports `success=true` for a loop that matched nothing.
+
 ## [5.6.0] - 2026-10-31
 
 ### Added
@@ -13,7 +74,7 @@ All notable changes to Key2 Toolbox are documented here.
 
 ### Fixed
 
-- **Less work around unlock, and idle memory that no longer grows.** SCREEN_ON and USER_PRESENT each queued five root shells for the nav-button reconcile; they now share one burst. IME and nav state are re-read only on window events (they were re-read, with a `windows()` query, on every accessibility event). The Recents snapshot cache held up to 40 decoded bitmaps in the native heap for the life of the process (9 MB fresh, 44 MB after a day); it now holds 16, is dropped 45 s after the overlay closes and on `onTrimMemory`, and QR Enlarger frees its enlarged bitmap on dismiss.
+- **Less work around unlock.** SCREEN_ON and USER_PRESENT each queued five root shells for the nav-button reconcile; they now share one burst. IME and nav state are re-read only on window events (they were re-read, with a `windows()` query, on every accessibility event). QR Enlarger frees its enlarged bitmap on dismiss.
 - The two notification listeners are labelled "Key2 Toolbox: LED Notify" and "Key2 Toolbox: Ticker" in Notification access (both showed the bare app name).
 
 - **Recents (Masonry): swiping a tile away also removed its neighbour.** `removeView` sends ACTION_CANCEL to a view that is the current touch target before taking it out of its child array. The cancel re-entered the swipe listener, which dismissed again; the outer removal then dropped the next sibling by a stale index, so the neighbour left the grid though its task stayed open. Dismissal is now idempotent and the gesture state is cleared before any removal.

@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Touche Devise ou Convenience remappée en Ctrl</string>
     <string name="title_kbd_light">Rétroéclairage clavier adaptatif</string>
     <string name="subtitle_kbd_light">Assombrissement auto selon la luminosité de l\'écran</string>
-    <string name="title_nav_lock">Verrouillage de navigation clavier</string>
-    <string name="subtitle_nav_lock">Empêche les appuis de navigation accidentels</string>
+    <string name="title_nav_lock">Navigation</string>
+    <string name="subtitle_nav_lock">Touches, barre et gestes</string>
     <string name="title_pin_keyboard">Code PIN de verrouillage sur le clavier</string>
     <string name="subtitle_pin_keyboard">Saisissez votre code PIN sur les touches physiques</string>
     <string name="title_ime_block">Blocage clavier par appli</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Rétroéclairage du clavier activé. Persisté : %1$s.</string>
     <string name="status_kbd_light_disabled">Rétroéclairage du clavier désactivé. Persisté : %1$s.</string>
     <string name="desc_pin_keyboard">Saisissez votre code PIN de verrouillage sur le clavier physique. Les chiffres suivent la disposition d\'un clavier téléphonique : W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Entrée valide, Retour arrière supprime. Root non nécessaire - utilise uniquement le service d\'accessibilité.</string>
-    <string name="nav_lock_intro">Empêche les appuis accidentels sur Retour / Accueil / Récents pendant que le clavier est affiché. Choisissez un mode ci-dessous.</string>
-    <string name="nav_lock_toggle">Verrouillage de navigation clavier</string>
-    <string name="nav_lock_gesture_desc">Double-tap sur Retour (garder le bouton) : pendant la saisie, un simple appui sur Retour est ignoré - seul un double appui l\'active. Seul Retour fonctionne ainsi ; Android ne permet pas à une appli de bloquer Accueil/Récents. Désactivé = les trois boutons sont entièrement désactivés pendant la saisie (nécessite le root).</string>
-    <string name="nav_lock_gesture_toggle">Double-tap sur Retour</string>
-    <string name="nav_lock_always_off_desc">Désactiver les boutons de navigation TOUJOURS : garde Retour / Accueil / Récents désactivés en permanence, pas seulement pendant la saisie. Naviguez avec des gestes à la place. Prend le pas sur les modes ci-dessus ; désactivez pour restaurer les boutons. Nécessite le root.</string>
-    <string name="nav_lock_always_off_toggle">Désactiver TOUJOURS</string>
+    <string name="nav_lock_intro">Choisit comment vous naviguez. Avec la Toolbelt activée, c\'est automatique ; sans elle, choisissez un mode ci-dessous.</string>
+    <string name="nav_policy_belt_on">La Toolbelt est activée, la navigation la suit. Tant qu\'elle est affichée : touches capacitives bloquées, barre à l\'écran activée, navigation par gestes activée, son indice masqué. Tant qu\'elle est masquée (applis en plein écran, écran de verrouillage) : les touches refonctionnent et la barre à l\'écran disparaît.</string>
+    <string name="nav_policy_mode_head">Sans la Toolbelt</string>
+    <string name="nav_policy_mode_system">Laisser au système</string>
+    <string name="nav_policy_mode_system_desc">Toolbox ne change rien.</string>
+    <string name="nav_policy_mode_physical">Touches physiques</string>
+    <string name="nav_policy_mode_physical_desc">Les touches capacitives fonctionnent ; ni barre à l\'écran ni gestes.</string>
+    <string name="nav_policy_mode_gestures">Gestes</string>
+    <string name="nav_policy_mode_gestures_desc">Navigation par gestes ; les touches capacitives sont bloquées.</string>
+    <string name="nav_policy_mode_three">Trois boutons</string>
+    <string name="nav_policy_mode_three_desc">Retour / Accueil / Récents à l\'écran ; les touches capacitives sont bloquées.</string>
+    <string name="nav_policy_root_note">Nécessite root. Vos réglages sont rétablis en choisissant \"Laisser au système\" ou à l\'arrêt du service d\'accessibilité.</string>
     <string name="dt2w_intro">Appliquez avec l\'écran ALLUMÉ pour que le geste soit configuré à la mise en veille.</string>
     <string name="status_dt2w_enabled">DT2W activé. Persisté : %1$s.</string>
     <string name="status_dt2w_disabled">DT2W désactivé. Persisté : %1$s.</string>
@@ -584,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Redémarrer le launcher</string>
     <string name="toolbelt_privacy_indicator">Masquer l\'icône de confidentialité de localisation</string>
     <string name="toolbelt_privacy_indicator_hint">Chaque fois qu\'une app lit ta position, Android réaffiche brièvement la barre de navigation par-dessus l\'app en plein écran pour montrer l\'icône de localisation dans la barre d\'état. Ceci désactive cette icône pour tout le système (device_config privacy location_indicators_enabled = false) et fige la synchronisation des flags pour qu\'elle survive à un redémarrage. Compromis : tu perds l\'indice visuel qu\'une app utilise le GPS, et aucun autre flag device_config ne sera mis à jour depuis le serveur. Les icônes de micro et de caméra ne sont pas concernées. Nécessite le root.</string>
+    <string name="toolbelt_privacy_cammic">Masquer la pastille caméra et micro</string>
+    <string name="toolbelt_privacy_cammic_hint">Désactive le point vert et la pastille qu\'Android affiche pendant qu\'une appli utilise la caméra ou le micro (device_config privacy camera_mic_icons_enabled = false) et fige la synchronisation des flags pour que cela survive à un redémarrage. Contrepartie : vous perdez l\'alerte visuelle qu\'un enregistrement est en cours ; à n\'utiliser que si vous le surveillez vous-même. L\'icône de localisation a son propre interrupteur ci-dessus.</string>
     <string name="toolbelt_debug_hint">La barre de navigation ne se masque pas après activation ? Lance : adb logcat | grep Key2Toolbox-Xposed et chaque hook indique dans le journal s\'il s\'est accroché. Les noms de classe du launcher peuvent changer d\'une build LineageOS à l\'autre ; un redémarrage du launcher est nécessaire pour que la barre de navigation se réagence.</string>
     <string name="settings_import_script_modules_restored"> Également restaurés et appliqués en direct : %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -607,6 +615,8 @@
     <string name="recents_slim_anim_duration">Durée de l\'animation</string>
     <string name="recents_slim_anim_off">Désactivée</string>
     <string name="recents_slim_anim_hint">Multiplie la durée de base et suit l\'échelle d\'animation du système (Options pour les développeurs). 100 % correspond à la vitesse du système.</string>
+    <string name="recents_keep_toolbox_title">Garder Toolbox actif</string>
+    <string name="recents_keep_toolbox_desc">Tout fermer ignore Toolbox, et fermer sa propre carte ne fait que la retirer. Arrêter l\'app désactiverait son service d\'accessibilité.</string>
     <string name="recents_slim_corner_grid">Rayon des coins de la grille</string>
     <string name="recents_slim_corner_quilt">Rayon des coins de la mosaïque</string>
     <string name="recents_slim_corner_square">Carrés</string>
@@ -778,7 +788,6 @@
     <string name="title_qr_enlarger">Agrandisseur QR / Aztec</string>
     <string name="subtitle_qr_enlarger">Détecter les codes-barres et les afficher en plein écran à la luminosité maximale</string>
     <string name="qr_enlarger_desc">Recherche des codes QR ou Aztec à l\'écran (billets de train, cartes d\'embarquement, cartes de fidélité, etc.), les affiche agrandis sur un fond blanc pur à 100 % de luminosité et désactive temporairement Extra Dim. Un appui sur l\'écran ou sur une touche physique ferme l\'affichage et rétablit vos réglages d\'écran précédents.</string>
-    <string name="qr_enlarger_test_button">Tester maintenant</string>
     <string name="qr_enlarger_trigger_title">Comment le déclencher</string>
     <string name="qr_enlarger_trigger_desc">Assignez-le à un balayage ou à un appui long de bord dans Gestes.</string>
     <string name="title_airplane_scheduler">Planificateur du mode avion</string>
@@ -799,7 +808,6 @@
     <string name="airplane_unskip">Annuler l\'ignorance</string>
     <string name="airplane_delete">Supprimer</string>
     <string name="title_battery_meter">Mesure de batterie</string>
-    <string name="subtitle_battery_meter">Puissance, courant, tension et température en direct, avec notification facultative</string>
     <string name="battery_meter_intro">Mesures en direct de la jauge de batterie. Une puissance négative signifie que le téléphone puise dans la batterie ; positive, que de l\'énergie y entre. En charge, c\'est ce qui atteint la cellule, pas ce que fournit le chargeur.</string>
     <string name="battery_meter_channel">Mesure de batterie</string>
     <string name="battery_meter_charging">En charge</string>
@@ -815,4 +823,14 @@
     <string name="battery_meter_notify">Notification en direct</string>
     <string name="battery_meter_ma">Le courant est donné en mA</string>
     <string name="battery_meter_ma_desc">Activez-le si la puissance semble 1000 fois trop faible ou trop élevée : certains noyaux donnent des milliampères là où Android attend des microampères.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU est un algorithme de récupération de pages plus récent, rétroporté sur ce noyau, censé mieux choisir ce qui est évincé quand la mémoire manque. La ROM le laisse désactivé car son effet sur les performances et la batterie n\'a pas été évalué ; on ne sait pas qu\'il casse quoi que ce soit. Le choix est stocké dans persist.vendor.key2.mglru.enabled, appliqué immédiatement et conservé après redémarrage.</string>
+    <string name="mglru_live_state">État du noyau : %1$s</string>
+    <string name="mglru_state_on">Activé</string>
+    <string name="mglru_state_off">Désactivé</string>
+    <string name="status_mglru_on">MGLRU activé.</string>
+    <string name="status_mglru_off">MGLRU désactivé.</string>
+    <string name="status_mglru_failed">Le noyau n\'a pas accepté le changement.</string>
+    <string name="recents_grid_anim_title">Vitesse de l\'animation des Récents</string>
+    <string name="recents_grid_anim_desc">Durée des animations des Récents en pourcentage de la normale ; moins c\'est plus rapide. Met à l\'échelle la durée des animateurs du lanceur (ouvrir les Récents, lancer et fermer des applis depuis ceux-ci) en plus de l\'échelle d\'animation du système. S\'applique à la prochaine ouverture des Récents.</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.kgr.key2toolbox.xposed
 
+import android.animation.ValueAnimator
+import android.app.Activity
 import android.content.Context
 import android.graphics.Color
 import android.provider.Settings
@@ -56,6 +58,10 @@ class RecentsHookInit : IXposedHookLoadPackage {
         const val PREF_RECENTS_MODE = "key2_recents_layout_mode"
         const val PREF_SCRIM_ALPHA = "key2_recents_scrim_alpha"
 
+        /** Launcher animation duration multiplier while Grid is active (0.25 .. 1.5; lower = faster). */
+        const val PREF_ANIM_SCALE = "key2_recents_anim_scale"
+        const val DEFAULT_ANIM_SCALE = 0.6f
+
         const val MODE_STOCK = 0
         const val MODE_GRID = 1
 
@@ -87,6 +93,7 @@ class RecentsHookInit : IXposedHookLoadPackage {
         }
         filterLauncherFromOverview(cl)
         scaleOverviewScrim(cl)
+        speedUpAnimations()
     }
 
     // --- config -----------------------------------------------------------
@@ -107,6 +114,13 @@ class RecentsHookInit : IXposedHookLoadPackage {
         Settings.Global.getFloat(context.contentResolver, PREF_SCRIM_ALPHA, 1.0f)
     } catch (t: Throwable) {
         1.0f
+    }
+
+    private fun animScale(context: Context): Float = try {
+        Settings.Global.getFloat(context.contentResolver, PREF_ANIM_SCALE, DEFAULT_ANIM_SCALE)
+            .coerceIn(0.25f, 1.5f)
+    } catch (t: Throwable) {
+        DEFAULT_ANIM_SCALE
     }
 
     // --- hooks ------------------------------------------------------------
@@ -457,6 +471,58 @@ class RecentsHookInit : IXposedHookLoadPackage {
             )
         } catch (t: Throwable) {
             XposedBridge.log("[$TAG] self-probe hook failed: ${t.message}")
+        }
+    }
+
+    /**
+     * Speeds up Overview by scaling the animator duration of the launcher process only.
+     *
+     * The Overview transitions (state change, task launch, dismiss, the fallback RecentsActivity) take
+     * their lengths from constants scattered over a dozen classes (OverviewState 250/380 ms,
+     * RecentsView 300 ms, RecentsActivity 336 ms, ...), so there is no single value to patch. They all
+     * run as ValueAnimators, whose length is multiplied by a per-process static (what "Animator
+     * duration scale" in Developer options sets for every process). Multiplying that static here, in
+     * the launcher process alone, shortens them together without touching the rest of the system.
+     * Spring/fling animations are not ValueAnimators and keep their feel.
+     *
+     * Only while Grid mode is active. The user's own animator scale still applies: the result is
+     * Settings.Global.animator_duration_scale x [PREF_ANIM_SCALE]. The factor is re-read each time an
+     * Overview/launcher activity starts, so a change in the app takes effect on the next open.
+     */
+    private fun speedUpAnimations() {
+        var applying = false
+        try {
+            XposedHelpers.findAndHookMethod(
+                ValueAnimator::class.java, "setDurationScale", Float::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (applying) return // our own call below: already scaled
+                        val ctx = currentApplication() ?: return
+                        if (mode(ctx) != MODE_GRID) return
+                        param.args[0] = (param.args[0] as Float) * animScale(ctx)
+                    }
+                }
+            )
+            XposedHelpers.findAndHookMethod(
+                Activity::class.java, "onStart",
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val name = param.thisObject.javaClass.name
+                        if (!name.startsWith("com.android.quickstep.") && !name.startsWith("com.android.launcher3.")) return
+                        val ctx = param.thisObject as Context
+                        val raw = Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+                        val target = if (mode(ctx) == MODE_GRID) raw * animScale(ctx) else raw
+                        applying = true
+                        try {
+                            // setDurationScale is a hidden API: call it by reflection
+                            XposedHelpers.callStaticMethod(ValueAnimator::class.java, "setDurationScale", target)
+                        } finally { applying = false }
+                    }
+                }
+            )
+            XposedBridge.log("[$TAG] hooked animator duration scale (Grid overview speed-up)")
+        } catch (t: Throwable) {
+            XposedBridge.log("[$TAG] animation speed-up hook failed: ${t.message}")
         }
     }
 

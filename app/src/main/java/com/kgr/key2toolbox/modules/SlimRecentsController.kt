@@ -118,16 +118,29 @@ object SlimRecentsController {
      * background orphan; the force-stop is a no-op if the process already
      * exited on its own. Blocking - call off the main thread.
      */
-    fun dismissTask(task: SlimTask) {
-        RootShell.run("am stack remove ${task.taskId} ; am force-stop ${task.packageName}")
+    fun dismissTask(task: SlimTask, spared: String? = null) {
+        // A force-stop of this app switches its accessibility service off (Android drops the services of a
+        // force-stopped package), so a spared package only has its task record removed.
+        val stop = if (task.packageName == spared) "" else " ; am force-stop ${task.packageName}"
+        RootShell.run("am stack remove ${task.taskId}$stop")
     }
 
-    /** Removes every listed task in one shell round-trip. */
-    fun dismissAll(tasks: List<SlimTask>) {
-        if (tasks.isEmpty()) return
-        val cmd = tasks.joinToString(" ; ") { "am stack remove ${it.taskId} ; am force-stop ${it.packageName}" }
+    /** Removes every listed task in one shell round-trip. The [spared] package keeps its card and its process. */
+    fun dismissAll(tasks: List<SlimTask>, spared: String? = null) {
+        val todo = tasks.filter { it.packageName != spared }
+        if (todo.isEmpty()) return
+        val cmd = todo.joinToString(" ; ") { "am stack remove ${it.taskId} ; am force-stop ${it.packageName}" }
         RootShell.run(cmd)
     }
+
+    /** Keep Toolbox running when apps are closed from our Recents (Close all, or dismissing its own card). */
+    const val KEY_KEEP_TOOLBOX = "recents_keep_toolbox"
+
+    fun keepToolbox(sp: SharedPreferences): Boolean = sp.getBoolean(KEY_KEEP_TOOLBOX, true)
+
+    /** The package Close all and the dismiss gesture must not force-stop, or null when the user turned that off. */
+    fun sparedPackage(context: Context): String? =
+        if (keepToolbox(prefs(context))) context.packageName else null
 
     // --- snapshots + tile spans (Masonry mode) --------------------
 
@@ -171,33 +184,7 @@ object SlimRecentsController {
      * this makes the second+ open of an unchanged task instant.
      */
     private val snapshotCache = object : LinkedHashMap<String, Bitmap>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?) = size > SNAPSHOT_CACHE_MAX
-    }
-
-    /**
-     * The bitmaps' pixels live in the native heap, and this cache used to keep up to 40 of them for the whole life of the
-     * process (measured: native heap 9 MB fresh, 44 MB after a day). They are only worth keeping while Recents is likely
-     * to open again, so the cache is dropped [SNAPSHOT_KEEP_MS] after the overlay closes (and on a system trim request,
-     * see [trimSnapshots]); a reopen inside that window is still instant.
-     */
-    private const val SNAPSHOT_CACHE_MAX = 16
-    private const val SNAPSHOT_KEEP_MS = 45_000L
-    private val trimHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val trimRunnable = Runnable { trimSnapshots() }
-
-    /** Called when an overlay closes: start the countdown to dropping the cache. */
-    fun scheduleSnapshotTrim() {
-        trimHandler.removeCallbacks(trimRunnable)
-        trimHandler.postDelayed(trimRunnable, SNAPSHOT_KEEP_MS)
-    }
-
-    /**
-     * Drops every cached snapshot. Bitmaps still shown by an open overlay stay alive through the overlay's own
-     * references; nothing is recycled here, so there is no use-after-recycle.
-     */
-    fun trimSnapshots() {
-        trimHandler.removeCallbacks(trimRunnable)
-        synchronized(snapshotCache) { snapshotCache.clear() }
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?) = size > 40
     }
 
     /**
@@ -212,7 +199,6 @@ object SlimRecentsController {
      */
     fun loadSnapshots(taskIds: List<Int>): Map<Int, Bitmap> {
         if (taskIds.isEmpty()) return emptyMap()
-        trimHandler.removeCallbacks(trimRunnable) // in use again: restart the countdown at the next close
         val dir = snapshotDir()
         val paths = taskIds.joinToString(" ") { "'$dir/${it}_reduced.jpg'" }
 

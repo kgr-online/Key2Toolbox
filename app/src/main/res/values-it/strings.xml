@@ -69,8 +69,8 @@
     <string name="subtitle_key_remap">Tasto Valuta o Convenienza rimappato su Ctrl</string>
     <string name="title_kbd_light">Retroilluminazione tastiera adattiva</string>
     <string name="subtitle_kbd_light">Auto-attenuazione in base alla luminosità dello schermo</string>
-    <string name="title_nav_lock">Nav Lock tastiera</string>
-    <string name="subtitle_nav_lock">Blocca le pressioni di navigazione accidentali</string>
+    <string name="title_nav_lock">Navigazione</string>
+    <string name="subtitle_nav_lock">Tasti, barra e gesti</string>
     <string name="title_pin_keyboard">PIN blocco schermo da tastiera</string>
     <string name="subtitle_pin_keyboard">Digita il tuo PIN sui tasti fisici</string>
     <string name="title_ime_block">Blocco tastiera per app</string>
@@ -169,12 +169,18 @@
     <string name="status_kbd_light_enabled">Retroilluminazione tastiera abilitata. Persistito: %1$s.</string>
     <string name="status_kbd_light_disabled">Retroilluminazione tastiera disabilitata. Persistito: %1$s.</string>
     <string name="desc_pin_keyboard">Digita il PIN di blocco schermo sulla tastiera fisica. Le cifre seguono lo schema del tastierino telefonico: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Invio conferma, Backspace cancella. Root non necessario - usa solo il servizio di accessibilità.</string>
-    <string name="nav_lock_intro">Blocca le pressioni accidentali di Indietro / Home / Recenti mentre la tastiera è visualizzata. Scegli una modalità qui sotto.</string>
-    <string name="nav_lock_toggle">Nav Lock tastiera</string>
-    <string name="nav_lock_gesture_desc">Doppio tocco su Indietro (mantieni il pulsante): durante la digitazione, un singolo tocco su Indietro viene ignorato - solo un doppio tocco lo attiva. Solo Indietro funziona in questo modo; Android non permette a un\'app di intercettare Home/Recenti. Off = tutti e tre i pulsanti sono completamente disabilitati durante la digitazione (richiede root).</string>
-    <string name="nav_lock_gesture_toggle">Doppio tocco su Indietro</string>
-    <string name="nav_lock_always_off_desc">Disabilita i pulsanti di navigazione SEMPRE: mantiene Indietro / Home / Recenti disabilitati permanentemente, non solo durante la digitazione. Naviga con i gesti al loro posto. Ha la precedenza sulle modalità sopra; disattiva per ripristinare i pulsanti. Richiede root.</string>
-    <string name="nav_lock_always_off_toggle">Disabilita SEMPRE</string>
+    <string name="nav_lock_intro">Sceglie come navighi. Con la Toolbelt attiva è automatico; senza, scegli una modalità qui sotto.</string>
+    <string name="nav_policy_belt_on">La Toolbelt è attiva, quindi la navigazione la segue. Mentre è visibile: tasti capacitivi bloccati, barra su schermo attiva, navigazione a gesti attiva e il suo suggerimento nascosto. Mentre è nascosta (app a schermo intero, schermata di blocco): i tasti tornano a funzionare e la barra su schermo sparisce.</string>
+    <string name="nav_policy_mode_head">Senza la Toolbelt</string>
+    <string name="nav_policy_mode_system">Lascia al sistema</string>
+    <string name="nav_policy_mode_system_desc">Toolbox non cambia nulla.</string>
+    <string name="nav_policy_mode_physical">Tasti fisici</string>
+    <string name="nav_policy_mode_physical_desc">I tasti capacitivi funzionano; nessuna barra su schermo né gesti.</string>
+    <string name="nav_policy_mode_gestures">Gesti</string>
+    <string name="nav_policy_mode_gestures_desc">Navigazione a gesti; i tasti capacitivi sono bloccati.</string>
+    <string name="nav_policy_mode_three">Tre pulsanti</string>
+    <string name="nav_policy_mode_three_desc">Indietro / Home / Recenti su schermo; i tasti capacitivi sono bloccati.</string>
+    <string name="nav_policy_root_note">Richiede root. Le tue impostazioni vengono ripristinate scegliendo \"Lascia al sistema\" o quando il servizio di accessibilità si ferma.</string>
     <string name="dt2w_intro">Applica con lo schermo ACCESO affinché il gesto venga configurato alla sospensione.</string>
     <string name="status_dt2w_enabled">DT2W abilitato. Persistito: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W disabilitato. Persistito: %1$s.</string>
@@ -584,6 +590,8 @@
     <string name="toolbelt_restart_systemui">Riavvia il launcher</string>
     <string name="toolbelt_privacy_indicator">Nascondi l\'icona di privacy della posizione</string>
     <string name="toolbelt_privacy_indicator_hint">Ogni volta che un\'app legge la tua posizione, Android riporta brevemente la barra di navigazione sopra l\'app a schermo intero per mostrare l\'icona della posizione nella barra di stato. Questo disattiva quell\'icona a livello di sistema (device_config privacy location_indicators_enabled = false) e congela la sincronizzazione dei flag perché sopravviva a un riavvio. Compromessi: perdi l\'indizio visivo che un\'app sta usando il GPS, e nessun altro flag device_config verrà aggiornato dal server. Le icone di microfono e fotocamera non sono interessate. Richiede il root.</string>
+    <string name="toolbelt_privacy_cammic">Nascondi il chip di fotocamera e microfono</string>
+    <string name="toolbelt_privacy_cammic_hint">Spegne il punto verde e il chip che Android mostra mentre un\'app usa fotocamera o microfono (device_config privacy camera_mic_icons_enabled = false) e blocca la sincronizzazione dei flag perché resista a un riavvio. Contropartita: perdi l\'avviso visivo che qualcosa sta registrando, quindi usalo solo se lo controlli tu. L\'icona di posizione ha il suo interruttore qui sopra.</string>
     <string name="toolbelt_debug_hint">La barra di navigazione non si nasconde dopo l\'attivazione? Esegui: adb logcat | grep Key2Toolbox-Xposed e ogni hook registra se si è agganciato. I nomi delle classi del launcher possono cambiare tra le build di LineageOS; serve un riavvio del launcher perché la barra di navigazione venga riposizionata.</string>
     <string name="settings_import_script_modules_restored"> Ripristinati e applicati in tempo reale anche: %1$s.</string>
     <string-array name="toolbelt_haptic_levels">
@@ -607,6 +615,8 @@
     <string name="recents_slim_anim_duration">Durata dell\'animazione</string>
     <string name="recents_slim_anim_off">Disattivata</string>
     <string name="recents_slim_anim_hint">Moltiplica il tempo di base e segue la scala delle animazioni di sistema (Opzioni sviluppatore). 100% corrisponde alla velocità di sistema.</string>
+    <string name="recents_keep_toolbox_title">Mantieni Toolbox in esecuzione</string>
+    <string name="recents_keep_toolbox_desc">Chiudi tutto salta Toolbox, e scartare la sua scheda la rimuove soltanto. Arrestare l\'app disattiverebbe il suo servizio di accessibilità.</string>
     <string name="recents_slim_corner_grid">Raggio degli angoli della griglia</string>
     <string name="recents_slim_corner_quilt">Raggio degli angoli del mosaico</string>
     <string name="recents_slim_corner_square">Squadrati</string>
@@ -778,7 +788,6 @@
     <string name="title_qr_enlarger">Ingranditore QR / Aztec</string>
     <string name="subtitle_qr_enlarger">Rileva i codici a barre e li mostra a schermo intero alla massima luminosità</string>
     <string name="qr_enlarger_desc">Cerca codici QR o Aztec sullo schermo (ad es. biglietti del treno, carte d\'imbarco, tessere fedeltà), li mostra ingranditi su uno sfondo bianco puro al 100% di luminosità e disattiva temporaneamente Extra Dim. Toccando lo schermo o premendo un tasto fisico la vista si chiude e le impostazioni di visualizzazione precedenti vengono ripristinate.</string>
-    <string name="qr_enlarger_test_button">Prova ora</string>
     <string name="qr_enlarger_trigger_title">Come attivarlo</string>
     <string name="qr_enlarger_trigger_desc">Assegnalo a uno swipe o a una pressione prolungata sul bordo in Gesti.</string>
     <string name="title_airplane_scheduler">Pianificatore modalità aereo</string>
@@ -799,7 +808,6 @@
     <string name="airplane_unskip">Annulla salto</string>
     <string name="airplane_delete">Elimina</string>
     <string name="title_battery_meter">Misuratore batteria</string>
-    <string name="subtitle_battery_meter">Potenza, corrente, tensione e temperatura in tempo reale, con notifica opzionale</string>
     <string name="battery_meter_intro">Letture in tempo reale dal misuratore della batteria. Una potenza negativa indica che il telefono sta prelevando dalla batteria; positiva, che l\'energia vi sta entrando. In carica è ciò che arriva alla cella, non ciò che eroga il caricabatterie.</string>
     <string name="battery_meter_channel">Misuratore batteria</string>
     <string name="battery_meter_charging">In carica</string>
@@ -815,4 +823,14 @@
     <string name="battery_meter_notify">Notifica in tempo reale</string>
     <string name="battery_meter_ma">La corrente è riportata in mA</string>
     <string name="battery_meter_ma_desc">Attivalo se la potenza sembra 1000 volte troppo bassa o troppo alta: alcuni kernel riportano milliampere dove Android si aspetta microampere.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU è un algoritmo di recupero delle pagine più recente, riportato su questo kernel, pensato per migliorare cosa viene espulso quando la memoria scarseggia. La ROM lo lascia disattivato perché non ne sono stati valutati gli effetti su prestazioni e batteria; non risulta che rompa nulla. La scelta è salvata in persist.vendor.key2.mglru.enabled, applicata subito e mantenuta dopo il riavvio.</string>
+    <string name="mglru_live_state">Stato del kernel: %1$s</string>
+    <string name="mglru_state_on">Attivo</string>
+    <string name="mglru_state_off">Disattivo</string>
+    <string name="status_mglru_on">MGLRU attivato.</string>
+    <string name="status_mglru_off">MGLRU disattivato.</string>
+    <string name="status_mglru_failed">Il kernel non ha accettato la modifica.</string>
+    <string name="recents_grid_anim_title">Velocità dell\'animazione di Recenti</string>
+    <string name="recents_grid_anim_desc">Durata delle animazioni di Recenti in percentuale del normale; meno è più veloce. Scala la durata degli animatori del launcher (aprire Recenti, avviare e chiudere app da lì) oltre alla scala di animazione del sistema. Si applica alla prossima apertura di Recenti.</string>
 </resources>

@@ -27,7 +27,9 @@
 LOCK=/data/adb/.block_telemetry.lock
 PKGLIST=/data/system/packages.list
 BLOCKLIST=/data/adb/.telemetry_blocked
+EXCLUDED=/data/adb/.telemetry_excluded
 INTERVAL_MIN=__INTERVAL_MIN__
+DETECT_EVERY=6   # every 6th re-scan (hourly at 10 min) also enrolls newly detected apps
 
 # Belt-and-braces PID lock: unlike a plain "kill -0 $PID" check (which can
 # false-positive on an unrelated process that has since reused the same PID),
@@ -80,12 +82,35 @@ while IFS= read -r pkg; do
 done < "$BLOCKLIST"
 '
 
+# Enrolls every app that carries a Firebase telemetry prefs file ("Block all telemetry now", unattended), except the
+# ones the user unticked by hand (EXCLUDED, written by TelemetryController). The app merges the list back on open.
+DETECT='
+BLOCKLIST=/data/adb/.telemetry_blocked
+EXCLUDED=/data/adb/.telemetry_excluded
+touch "$BLOCKLIST"; [ -f "$EXCLUDED" ] || : > "$EXCLUDED"
+{
+    find /data/data -maxdepth 3 \( -name com.google.firebase.crashlytics.xml -o -name com.google.android.gms.measurement.prefs.xml \) 2>/dev/null
+    grep -rlE firebase_performance_collection_enabled /data/data/*/shared_prefs 2>/dev/null
+} | while read -r f; do
+    p=${f#/data/data/}; p=${p%%/*}
+    [ -n "$p" ] || continue
+    grep -qx "$p" "$BLOCKLIST" && continue
+    grep -qx "$p" "$EXCLUDED" && continue
+    echo "$p" >> "$BLOCKLIST"
+done
+'
+
+detect_apps() {
+    nsenter --mount=/proc/1/ns/mnt -- sh -c "$DETECT"
+}
+
 apply_block() {
     nsenter --mount=/proc/1/ns/mnt -- sh -c "$INNER"
 }
 
 burst() {
     n=0
+    detect_apps
     while [ "$n" -lt 4 ]; do
         apply_block
         n=$((n + 1))
@@ -100,6 +125,7 @@ sleep 15
 burst
 
 last_count=$(wc -l < "$PKGLIST" 2>/dev/null || echo 0)
+passes=0
 
 while true; do
     waited=0
@@ -115,5 +141,7 @@ while true; do
             break
         fi
     done
+    passes=$((passes + 1))
+    if [ $((passes % DETECT_EVERY)) -eq 0 ]; then detect_apps; fi
     apply_block
 done

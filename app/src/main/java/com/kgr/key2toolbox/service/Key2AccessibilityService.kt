@@ -29,7 +29,10 @@ import com.kgr.key2toolbox.core.AssetInstaller
 import com.kgr.key2toolbox.core.RootShell
 import com.kgr.key2toolbox.inputfix.CalculatorInputFix
 import com.kgr.key2toolbox.modules.KeyguardStateWriter
+import com.kgr.key2toolbox.modules.NavController
+import com.kgr.key2toolbox.modules.NavPolicy
 import com.kgr.key2toolbox.modules.PinKeysRoot
+import com.kgr.key2toolbox.modules.RomFeatures
 import com.kgr.key2toolbox.inputfix.ComposerEnterKeyHandler
 import android.media.AudioManager
 import com.kgr.key2toolbox.modules.AutoFocusController
@@ -104,10 +107,10 @@ class Key2AccessibilityService : AccessibilityService() {
         /** Delayed nav-state passes after a wake (the driver can reset it shortly after the screen comes on). */
         private val WAKE_RECONCILE_DELAYS_MS = longArrayOf(600L, 1200L, 2500L)
 
+        /** How long a failed nav-node lookup is trusted before scanning for it again. */
+        private const val NAV_NODE_RETRY_MS = 5 * 60_000L
+
         const val PREFS = "key2tweaks"
-        const val KEY_NAV_LOCK = "nav_lock_enabled"
-        const val KEY_NAV_GESTURE = "nav_gesture_mode" // false=disable buttons, true=double-tap gate (Back)
-        const val KEY_NAV_ALWAYS_OFF = "nav_always_off" // disable nav buttons permanently
         const val KEY_PIN_INPUT = "pin_input_enabled"
         const val KEY_IME_BLOCK = "ime_block_enabled"     // bypass IME in selected apps
         const val KEY_IME_BLOCK_APPS = "ime_block_apps"   // StringSet of package names
@@ -131,7 +134,8 @@ class Key2AccessibilityService : AccessibilityService() {
         private val DIALPAD_LABELS = setOf("billentyűzet", "blloku i tasteve", "bàn phím", "cipartast.", "clavier", "ikhiphedi", "keypad", "klaviatura", "klaviatuur", "klaviatūra", "klawiatura", "klávesnice", "knappsats", "nommerblad", "näppäimistö", "pad kekunci", "talnaborð", "tastatur", "tastatura", "tastatură", "tastenfeld", "tastierino", "teclado", "teclat", "teklatua", "telefonska tastatura", "tipkovnica", "toetsenblok", "tuş takımı", "vitufe vya simu", "číselník", "πληκτρολόγιο", "клавиа­тура", "клавиатура", "клавіатура", "клавіятура", "ном. тергич", "пернетақта", "тастатура", "товчлуур", "թվաշար", "לוח חיוג", "صفحه کلید", "لوحة المفاتيح", "کی پیڈ", "किप्याड", "कीपॅड", "कीपैड", "কীপেড", "কীপ্যাড", "ਕੀਪੈਡ", "કીપેડ", "କୀ’ପେଡ", "கீபேட்", "కీప్యాడ్", "ಕೀಪ್ಯಾಡ್‌", "കീപാഡ്", "යතුරු පුවරුව", "ปุ่มกด", "ແປ້ນກົດ", "ခလုတ်ခုံ", "კლავიატურა", "ቁልፍ ሰሌዳ", "ផ្ទាំងចុចលេខ", "キーパッド", "拨号键盘", "撥號鍵盤", "키패드")
 
         private const val LONG_PRESS_MS = 350L
-        private const val DOUBLE_TAP_MS = 300L
+        private const val NAV_POLICY_DELAY_MS = 1200L
+        private const val BUTTON_LED = "/sys/class/leds/button-backlight/brightness"
 
         /**
          * BB physical-keyboard suggestion strip renders as its own short
@@ -173,12 +177,18 @@ class Key2AccessibilityService : AccessibilityService() {
     @Volatile private var batteryThresholdArmed = false
 
     @Volatile private var navDisabled = false // last state pushed to kernel
+
+    // Sysfs node of the capacitive buttons, resolved once instead of scanning event* on every write. A scan
+    // forks a subshell plus `cat` per input device (about 0.7 s of CPU per wake with its four passes), and
+    // units with another touch panel (FTS instead of Synaptics) have no such node at all, so a miss is cached
+    // too and only re-checked after NAV_NODE_RETRY_MS (the input device can show up late after boot).
+    @Volatile private var navNode: String? = null
+    @Volatile private var navNodeMissAt = 0L // elapsedRealtime of the last failed lookup, 0 = none
     @Volatile private var imeActive = false   // keyboard currently showing
     @Volatile private var imeBlockApplied = false // last show_ime value we pushed (true = suppressed)
     @Volatile private var foregroundPkg: String? = null // last seen foreground app package
     @Volatile private var fullscreenCached = false       // last known immersive state of the foreground app
     @Volatile private var fullscreenProbeInFlight = false
-    private val lastNavTap = HashMap<Int, Long>() // keycode -> last short-tap time
     private var prefs: SharedPreferences? = null
     private var screenReceiver: BroadcastReceiver? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -192,12 +202,9 @@ class Key2AccessibilityService : AccessibilityService() {
             // state; a PIN-pref change invalidates its last decision.
             KeyguardStateWriter.writeNow(this)
         }
-        if (key == KEY_NAV_LOCK || key == KEY_NAV_GESTURE || key == KEY_NAV_ALWAYS_OFF) {
+        if (key == NavController.KEY_MODE) {
             reconcileNav()
-        }
-        if (key == KEY_NAV_ALWAYS_OFF) {
-            val alwaysOffNow = sp.getBoolean(KEY_NAV_ALWAYS_OFF, false)
-            worker.execute { persistAlwaysOff(alwaysOffNow) }
+            worker.execute { persistAlwaysOff(NavPolicy.persistsBlocker(beltEnabled(), NavController.mode(sp))) }
         }
         if (key.startsWith(GestureSettings.KEY_PREFIX)) GestureStripsController.reconcile(this)
         if (key == KEY_IME_BLOCK || key == KEY_IME_BLOCK_APPS) {
@@ -222,6 +229,9 @@ class Key2AccessibilityService : AccessibilityService() {
                 }
             }
             refreshToolbelt(rebuild = true)
+            // The belt being on / hiding in fullscreen decides the navigation state.
+            reconcileNav()
+            worker.execute { persistAlwaysOff(NavPolicy.persistsBlocker(beltEnabled(), NavController.mode(sp))) }
         }
     }
 
@@ -240,7 +250,6 @@ class Key2AccessibilityService : AccessibilityService() {
         val p = prefs ?: return
         val pkg = foregroundPkg
         val anywhere = imeSuggestionsEnabled() ||
-            (navLockEnabled() && gestureMode()) ||
             RecentsController.getLayoutMode(this).isOverlay
         val scoped = pkg != null && (
             (calculatorEnabled() && CalculatorInputFix.isCalculatorPackage(pkg)) ||
@@ -259,7 +268,10 @@ class Key2AccessibilityService : AccessibilityService() {
     /** Root daemon for the lockscreen PIN digits (see PinKeysRoot); root shell, so off the main thread. */
     private fun reconcilePinKeysRoot() {
         val p = prefs ?: return
-        worker.execute { try { PinKeysRoot.reconcile(this, p) } catch (_: Throwable) { } }
+        // When the ROM types the PIN itself, make sure our daemon is gone so digits are not typed twice.
+        worker.execute {
+            try { if (romPinInput) PinKeysRoot.remove(p) else PinKeysRoot.reconcile(this, p) } catch (_: Throwable) { }
+        }
     }
 
     /** (Re)attach or detach the toolbelt overlay to match current settings. */
@@ -394,7 +406,9 @@ class Key2AccessibilityService : AccessibilityService() {
         // Live shot for the front app's tile, started now so it runs while the task list loads. Skipped when an overlay
         // is already up (a refresh): the shot would include it, and the tile keeps what it has.
         val blurPct = SlimRecentsController.scrimBlurPercent(getSharedPreferences(PREFS, MODE_PRIVATE))
-        val capture = if ((mode == RecentsController.LayoutMode.MASONRY || gridMode || (mode.isOverlay && blurPct > 0)) &&
+        // Grid drawn by the hooked launcher needs no shot of ours: skip the capture when that is known (cached).
+        val hookedGrid = gridMode && RecentsController.launcherHookedCached() == true
+        val capture = if ((mode == RecentsController.LayoutMode.MASONRY || (gridMode && !hookedGrid) || (mode.isOverlay && blurPct > 0)) &&
             !RecentsOverlays.isShowing()) startFrontCapture() else null
         val t0 = android.os.SystemClock.uptimeMillis()
         worker.execute {
@@ -402,7 +416,8 @@ class Key2AccessibilityService : AccessibilityService() {
                 // Grid: if the launcher has the LSPosed module injected, it draws the grid itself (stock Overview,
                 // hooked); otherwise draw our own standalone grid. Checked on the launcher, not on this app (see
                 // RecentsController.isLauncherHooked). Root call, so it lives here and not on the main thread.
-                val grid = gridMode && !RecentsController.isLauncherHooked()
+                val hooked = if (gridMode) (RecentsController.launcherHookedCached() ?: RecentsController.refreshLauncherHooked()) else false
+                val grid = gridMode && !hooked
                 if (mode.isOverlay || grid) {
                     val masonry = mode == RecentsController.LayoutMode.MASONRY
                     val cards = masonry || grid // the grid also shows snapshots
@@ -459,6 +474,9 @@ class Key2AccessibilityService : AccessibilityService() {
                     }
                 } else {
                     performGlobalAction(GLOBAL_ACTION_RECENTS)
+                    Log.d("Key2Toolbox", "openRecents: Overview requested ${android.os.SystemClock.uptimeMillis() - t0} ms after the press")
+                    // Revalidate the cached answer once the transition is under way, off the hot path.
+                    if (gridMode) mainHandler.postDelayed({ worker.execute { RecentsController.refreshLauncherHooked() } }, 3000L)
                 }
             } catch (t: Throwable) {
                 Log.e("Key2Toolbox", "openRecents failed", t)
@@ -582,6 +600,7 @@ class Key2AccessibilityService : AccessibilityService() {
     private fun scheduleWakeReconcile() {
         mainHandler.removeCallbacks(wakeReconcileRunnable)
         forceReconcile()
+        if (navNodeKnownAbsent()) return // no node on this unit: the delayed passes would only repeat the miss
         for (d in WAKE_RECONCILE_DELAYS_MS) mainHandler.postDelayed(wakeReconcileRunnable, d)
     }
 
@@ -593,6 +612,12 @@ class Key2AccessibilityService : AccessibilityService() {
         prefs = p
         ToolbeltController.migrateKeepApps(p) // before the listener, so the rewrite does not trigger it
         p.registerOnSharedPreferenceChangeListener(prefListener)
+        for (uri in listOf(
+            android.provider.Settings.Secure.getUriFor("button_brightness"),
+            android.provider.Settings.Secure.getUriFor("button_adaptive_brightness"),
+            android.provider.Settings.Secure.getUriFor("button_backlight_only_when_pressed"),
+            android.provider.Settings.System.getUriFor("screen_brightness"),
+        )) contentResolver.registerContentObserver(uri, false, buttonLightObserver)
 
         serviceInfo?.let { info ->
             info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
@@ -604,6 +629,8 @@ class Key2AccessibilityService : AccessibilityService() {
         // its 24/7 watchdog from forking `dumpsys` every second (measured at
         // 176 ms CPU/s) by handing it keyguard transitions instead.
         KeyguardStateWriter.register(this)
+        worker.execute { RomFeatures.deactivateDuplicates(this) }
+        worker.execute { RecentsController.refreshLauncherHooked() } // warm the Recents path
         BatteryMeterController.sync(this)
 
         // Seed navDisabled from the real kernel state and reconcile.
@@ -612,7 +639,7 @@ class Key2AccessibilityService : AccessibilityService() {
             // Make sure the boot script matches the current pref, in case
             // it was enabled before this persistence logic existed, or the
             // install/removal previously failed silently.
-            persistAlwaysOff(alwaysOff())
+            persistAlwaysOff(NavPolicy.persistsBlocker(beltEnabled(), NavController.mode(p)))
 
             // Circle to Search was removed: once, undo what it left on the device (launcher device_config flags,
             // the hook's Settings.Global gate), keyed on its old preference still being present.
@@ -643,6 +670,9 @@ class Key2AccessibilityService : AccessibilityService() {
             if (ToolbeltController.isPrivacyIndicatorOff(prefs ?: return@execute) &&
                 !ToolbeltController.isIndicatorScriptInstalled()
             ) ToolbeltController.applyLocationIndicator(this, true)
+            if (ToolbeltController.isCamMicIndicatorOff(prefs ?: return@execute) &&
+                !ToolbeltController.isCamMicScriptInstalled()
+            ) ToolbeltController.applyCamMicIndicator(this, true)
             mainHandler.post { refreshToolbelt(rebuild = true) }
         }
 
@@ -660,11 +690,13 @@ class Key2AccessibilityService : AccessibilityService() {
                     // sitting in front of the lock screen on wake.
                     RecentsOverlays.hide(animate = false)
                     GestureStripsController.hide()
+                    setButtonLight(false) // a light we turned on would stay lit with the screen off
                     return
                 }
                 // Edge strips: rebuilt once the screen is on and the keyguard is gone (a no-op while locked).
                 GestureStripsController.reconcile(this@Key2AccessibilityService)
                 scheduleWakeReconcile()
+                mainHandler.post { reconcileNav() } // relights the keys if they are active under the bar
             }
         }
         val filter = IntentFilter().apply {
@@ -734,10 +766,10 @@ class Key2AccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun navLockEnabled() = prefs?.getBoolean(KEY_NAV_LOCK, true) ?: true
-    private fun gestureMode() = prefs?.getBoolean(KEY_NAV_GESTURE, false) ?: false
-    private fun alwaysOff() = prefs?.getBoolean(KEY_NAV_ALWAYS_OFF, false) ?: false
-    private fun pinInputEnabled() = prefs?.getBoolean(KEY_PIN_INPUT, true) ?: true
+    private fun beltEnabled() = prefs?.let { ToolbeltController.isEnabled(it) } ?: false
+    /** The ROM's own Settings offers PIN input on the keyboard (see RomFeatures): it handles it, so we stay out. */
+    private val romPinInput: Boolean by lazy { RomFeatures.nativePinInput(this) }
+    private fun pinInputEnabled() = !romPinInput && (prefs?.getBoolean(KEY_PIN_INPUT, true) ?: true)
     private fun imeSuggestionsEnabled() = prefs?.getBoolean(KEY_IME_SUGGESTIONS, false) ?: false
 
     /**
@@ -1123,6 +1155,7 @@ class Key2AccessibilityService : AccessibilityService() {
                 mainHandler.post {
                     ToolbeltOverlayController.setForegroundFullscreen(value)
                     refreshToolbelt()
+                    reconcileNav()
                 }
             }
         }
@@ -1208,24 +1241,81 @@ class Key2AccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun desiredNavDisabled(): Boolean {
-        if (alwaysOff()) return true
-        return if (!navLockEnabled() || gestureMode()) false else imeActive
+    /** What the navigation policy wants right now (see [NavPolicy]); null = leave everything to the ROM. */
+    private fun navState(): NavPolicy.State? {
+        val sp = prefs ?: return null
+        // On the lockscreen the belt is gone and the real bar works on its own; the soft keyboard does not count.
+        val shown = !isDeviceLocked() && ToolbeltOverlayController.visibleIgnoringIme()
+        return NavPolicy.desired(ToolbeltController.isEnabled(sp), shown, NavController.mode(sp))
     }
 
-    /** Compute and apply the desired capacitive-button state from current settings. */
+    private fun desiredNavDisabled(): Boolean = navState()?.blocker ?: false
+
+    @Volatile private var buttonLightOn = false
+
+    /** The level the ROM would give the keys from the BlackBerry Settings options (adaptive or fixed), see [NavPolicy.buttonLevel]. */
+    private fun buttonLevelNow(): Int {
+        val cr = contentResolver
+        return NavPolicy.buttonLevel(
+            brightness = android.provider.Settings.Secure.getString(cr, "button_brightness")?.toFloatOrNull() ?: 1f,
+            adaptive = android.provider.Settings.Secure.getInt(cr, "button_adaptive_brightness", 1) == 1,
+            screen = android.provider.Settings.System.getInt(cr, "screen_brightness", 255),
+            onlyWhenPressed = android.provider.Settings.Secure.getInt(cr, "button_backlight_only_when_pressed", 0) == 1,
+        )
+    }
+
+    private fun writeButtonLight() {
+        val level = buttonLevelNow()
+        worker.execute { RootShell.run("echo $level > $BUTTON_LED 2>/dev/null") }
+    }
+
+    /** Drives the capacitive keys' backlight directly (see [NavPolicy.buttonLight]); a sysfs write, cheap. */
+    private fun setButtonLight(on: Boolean) {
+        if (on == buttonLightOn) return
+        buttonLightOn = on
+        if (on) writeButtonLight() else worker.execute { RootShell.run("echo 0 > $BUTTON_LED 2>/dev/null") }
+    }
+
+    // The three settings the level depends on: the light follows them live, as it does under the ROM's own control.
+    private val buttonLightObserver = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) { if (buttonLightOn) writeButtonLight() }
+    }
+
+    @Volatile private var navPolicyPending: NavPolicy.State? = null
+    @Volatile private var navPolicyStarted = false
+    private val navPolicyRunnable = Runnable {
+        val st = navState()
+        worker.execute { NavController.apply(this, st) }
+    }
+
+    /**
+     * Compute and apply the navigation state. The capacitive-key blocker (a sysfs write) follows at once. The bar,
+     * mode and hint only change when the Toolbelt is switched on or off or a mode is picked (see [NavPolicy]: they
+     * ignore fullscreen), and go through a short debounce, because each change makes Launcher3 exit and restart.
+     */
     private fun reconcileNav() {
-        val desired = desiredNavDisabled()
+        val st = navState()
+        val desired = st?.blocker ?: false
         if (desired != navDisabled) {
-            Log.d("Key2Toolbox", "reconcileNav: desired=$desired, currentCache=$navDisabled, alwaysOff=${alwaysOff()}, imeActive=$imeActive")
+            Log.d("Key2Toolbox", "reconcileNav: desired=$desired, currentCache=$navDisabled, imeActive=$imeActive")
             applyNavDisabled(desired)
+        }
+        val interactive = (getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
+        setButtonLight(NavPolicy.buttonLight(st) && interactive)
+        // Only a change of the slow fields (bar, mode, hint) is worth a root round trip; the blocker was handled above.
+        val slow = st?.copy(blocker = false)
+        if (!navPolicyStarted || slow != navPolicyPending) {
+            navPolicyStarted = true
+            navPolicyPending = slow
+            mainHandler.removeCallbacks(navPolicyRunnable)
+            mainHandler.postDelayed(navPolicyRunnable, NAV_POLICY_DELAY_MS)
         }
     }
 
     private fun forceReconcile() {
         worker.execute {
             val desired = desiredNavDisabled()
-            Log.d("Key2Toolbox", "forceReconcile: desired=$desired, alwaysOff=${alwaysOff()}, imeActive=$imeActive")
+            Log.d("Key2Toolbox", "forceReconcile: desired=$desired, imeActive=$imeActive")
             // Always apply directly to the hardware to override any driver/kernel-level resets
             navDisabled = desired
             runRoot(if (desired) "0" else "1")
@@ -1267,27 +1357,47 @@ class Key2AccessibilityService : AccessibilityService() {
         runRoot(if (enabled) "1" else "0")
     }
 
-    private fun runRoot(value: String) {
-        val script = if (value == "0") {
-            // Write 1 then 0 to bypass driver-level caching if the hardware was reset
-            "for d in /sys/class/input/event*; do " +
-                "if [ \"\$(cat \"\$d/device/name\" 2>/dev/null)\" = synaptics_dsx_2 ]; then " +
-                "echo 1 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "echo 0 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "fi; " +
-                "done"
-        } else {
-            // Write 0 then 1 to ensure it enables
-            "for d in /sys/class/input/event*; do " +
-                "if [ \"\$(cat \"\$d/device/name\" 2>/dev/null)\" = synaptics_dsx_2 ]; then " +
-                "echo 0 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "echo 1 > \"\$d/device/0dbutton\" 2>/dev/null; " +
-                "fi; " +
-                "done"
+    /** True while a recent lookup found no nav node. Reads cached state only, so it is safe on the main thread. */
+    private fun navNodeKnownAbsent() =
+        navNode == null && navNodeMissAt != 0L &&
+            SystemClock.elapsedRealtime() - navNodeMissAt < NAV_NODE_RETRY_MS
+
+    /**
+     * Path of the 0dbutton node of the synaptics_dsx_2 input device, or null if this unit has none.
+     * Blocking root call on a cache miss, so worker thread only.
+     */
+    private fun resolveNavNode(): String? {
+        navNode?.let { return it }
+        if (navNodeKnownAbsent()) return null
+        val out = try {
+            RootShell.run(
+                "for d in /sys/class/input/event*; do " +
+                    "if [ \"\$(cat \"\$d/device/name\" 2>/dev/null)\" = synaptics_dsx_2 ]; then " +
+                    "echo \"\$d/device/0dbutton\"; break; " +
+                    "fi; " +
+                    "done"
+            ).outString.trim()
+        } catch (e: Exception) {
+            ""
         }
+        // Accept only the exact shape we asked for, so stray shell output never becomes a write target.
+        val node = out.takeIf { Regex("/sys/class/input/event[0-9]+/device/0dbutton").matches(it) }
+        navNode = node
+        navNodeMissAt = if (node == null) SystemClock.elapsedRealtime() else 0L
+        Log.d("Key2Toolbox", "resolveNavNode: ${node ?: "none on this unit"}")
+        return node
+    }
+
+    private fun runRoot(value: String) {
+        val node = resolveNavNode() ?: return // nothing to write on this unit (e.g. FTS touch panel)
+        // Write the opposite value first to bypass driver-level caching if the hardware was reset
+        val (first, second) = if (value == "0") "1" to "0" else "0" to "1"
+        val script = "echo $first > \"$node\" 2>/dev/null && echo $second > \"$node\" 2>/dev/null"
         try {
             val res = RootShell.run(script)
             Log.d("Key2Toolbox", "runRoot: value=$value, success=${res.success}, out=${res.outString}")
+            // A failed write usually means the event index changed (driver reload): look it up again next time.
+            if (!res.success) { navNode = null; navNodeMissAt = 0L }
         } catch (e: Exception) {
             Log.e("Key2Toolbox", "runRoot failed for value=$value", e)
         }
@@ -1344,15 +1454,6 @@ class Key2AccessibilityService : AccessibilityService() {
             if (suggestionIndex >= 0 && clickImeSuggestion(suggestionIndex)) {
                 return true
             }
-        }
-
-        // Nav gesture-gate (Back only): while typing, swallow a quick tap on Back
-        // and fire it only on a double-tap. Home/Recents can't be gated - Android's
-        // window policy acts on them regardless of accessibility consumption.
-        if (navLockEnabled() && gestureMode() && imeActive &&
-            kc == KeyEvent.KEYCODE_BACK && !isDeviceLocked()
-        ) {
-            return handleNavGesture(event, kc)
         }
 
         // In-Call Shortcuts: on the Google Dialer in-call screen, Speed/$ -> Speaker,
@@ -1513,34 +1614,6 @@ class Key2AccessibilityService : AccessibilityService() {
         return false
     }
 
-    /** Consume the nav key; perform its action only on a double-tap. */
-    private fun handleNavGesture(event: KeyEvent, kc: Int): Boolean {
-        if (event.action == KeyEvent.ACTION_UP) {
-            val duration = event.eventTime - event.downTime
-            val now = event.eventTime
-            if (duration < LONG_PRESS_MS) { // ignore holds; count quick taps
-                val last = lastNavTap[kc]
-                if (last != null && (now - last) <= DOUBLE_TAP_MS) {
-                    performNav(kc)
-                    lastNavTap.remove(kc)
-                } else {
-                    lastNavTap[kc] = now // first tap; wait for the second
-                }
-            }
-        }
-        return true // always swallow the raw key so a single tap does nothing
-    }
-
-    private fun performNav(kc: Int) {
-        val action = when (kc) {
-            KeyEvent.KEYCODE_BACK -> GLOBAL_ACTION_BACK
-            KeyEvent.KEYCODE_HOME -> GLOBAL_ACTION_HOME
-            KeyEvent.KEYCODE_APP_SWITCH -> GLOBAL_ACTION_RECENTS
-            else -> return
-        }
-        performGlobalAction(action)
-    }
-
     private fun isDeviceLocked(): Boolean {
         val km = getSystemService(KEYGUARD_SERVICE) as? KeyguardManager
         return km?.isKeyguardLocked ?: false
@@ -1672,12 +1745,6 @@ class Key2AccessibilityService : AccessibilityService() {
 
     // ------------------------------------------------------------- Lifecycle
 
-    /** The system wants memory back: drop the Recents snapshot cache (it rebuilds on demand). */
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        SlimRecentsController.trimSnapshots()
-    }
-
     override fun onInterrupt() {}
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -1686,6 +1753,8 @@ class Key2AccessibilityService : AccessibilityService() {
         GestureStripsController.hide()
         SystemBackGesture.restoreAll(this) // never leave the system back gesture off with no strip to replace it
         writeNodeBlocking(true) // never leave nav buttons dead
+        NavController.apply(this, null) // hand the bar, mode and hint back to the user
+        setButtonLight(false)
         restoreImeBlock()       // never leave the soft keyboard globally suppressed
         teardownToolbelt()      // never leave the real nav bar hidden with no belt to replace it
         return super.onUnbind(intent)
@@ -1718,9 +1787,11 @@ class Key2AccessibilityService : AccessibilityService() {
         GestureStripsController.hide()
         SystemBackGesture.restoreAll(this)
         writeNodeBlocking(true)
+        NavController.apply(this, null)
         restoreImeBlock()
         teardownToolbelt()
         prefs?.unregisterOnSharedPreferenceChangeListener(prefListener)
+        contentResolver.unregisterContentObserver(buttonLightObserver)
         screenReceiver?.let {
             try {
                 unregisterReceiver(it)

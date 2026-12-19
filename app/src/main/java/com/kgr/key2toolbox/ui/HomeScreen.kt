@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
@@ -35,11 +36,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import com.kgr.key2toolbox.R
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.LaunchedEffect
+import com.kgr.key2toolbox.modules.RomFeatures
 
 enum class AppTab(@StringRes val labelRes: Int, val icon: ImageVector) {
     Info(R.string.tab_info, Icons.Filled.Home),
@@ -53,7 +59,6 @@ enum class AppTab(@StringRes val labelRes: Int, val icon: ImageVector) {
 val keyboardScreens = listOf(
     Screen.CtrlKey,
     Screen.KbdLight,
-    Screen.NavLock,
     Screen.PinKeyboard,
     Screen.PocketKeyboardLock,
     Screen.ImeBlock,
@@ -69,7 +74,7 @@ val displayScreens = listOf(
     Screen.CallProximitySleep,
     Screen.ExtraDim,
     Screen.Recents,
-    Screen.Toolbelt,
+    Screen.NavLock, // Navigation: holds the Toolbelt too
     Screen.Gestures,
     Screen.QrEnlarger
 )
@@ -85,7 +90,6 @@ val networkScreens = listOf(
 
 val systemScreens = listOf(
     Screen.AdBlock,
-    Screen.BatteryMeter,
     Screen.DenylistManager,
     Screen.GmsSensorGuard,
     Screen.K2PF,
@@ -100,8 +104,25 @@ val systemScreens = listOf(
 fun HomeScreen() {
     var tab by remember { mutableStateOf(AppTab.Info) }
     var detail by remember { mutableStateOf<Screen?>(null) }
+    // One scroll state per tab, kept here: a tab's list leaves the composition while a detail screen is open, and its own
+    // state would go with it, so coming back would start at the top.
+    val scrolls = AppTab.entries.associateWith { rememberScrollState() }
 
-    BackHandler(enabled = detail != null) { detail = null }
+    // Screens whose feature the ROM already provides natively (see RomFeatures).
+    val context = LocalContext.current
+    val hiddenByRom = remember(context) {
+        buildSet {
+            if (RomFeatures.nativeKeyboardBacklight(context)) add(Screen.KbdLight)
+            if (RomFeatures.nativePinInput(context)) add(Screen.PinKeyboard)
+            if (RomFeatures.nativeDoubleTapWake(context)) add(Screen.Dt2w)
+        }
+    }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { RomFeatures.deactivateDuplicates(context) }
+    }
+
+    // The Toolbelt is opened from Navigation, so back returns there.
+    BackHandler(enabled = detail != null) { detail = if (detail == Screen.Toolbelt) Screen.NavLock else null }
 
     Scaffold(
         bottomBar = {
@@ -122,11 +143,11 @@ fun HomeScreen() {
             if (current != null) {
                 DetailHost(current, onNavigate = { detail = it }) { detail = null }
             } else when (tab) {
-                AppTab.Info -> InfoScreen(onOpenBatteryUsage = { detail = Screen.BatteryUsage })
-                AppTab.Keyboard -> CategoryMenu(R.string.tab_keyboard, keyboardScreens) { detail = it }
-                AppTab.Display -> CategoryMenu(R.string.tab_display, displayScreens) { detail = it }
-                AppTab.System -> CategoryMenu(R.string.tab_system, systemScreens) { detail = it }
-                AppTab.Network -> CategoryMenu(R.string.tab_network, networkScreens) { detail = it }
+                AppTab.Info -> InfoScreen(scrolls.getValue(AppTab.Info), onOpenBatteryUsage = { detail = Screen.BatteryUsage })
+                AppTab.Keyboard -> CategoryMenu(R.string.tab_keyboard, scrolls.getValue(AppTab.Keyboard), keyboardScreens.filter { it !in hiddenByRom }) { detail = it }
+                AppTab.Display -> CategoryMenu(R.string.tab_display, scrolls.getValue(AppTab.Display), displayScreens.filter { it !in hiddenByRom }) { detail = it }
+                AppTab.System -> CategoryMenu(R.string.tab_system, scrolls.getValue(AppTab.System), systemScreens) { detail = it }
+                AppTab.Network -> CategoryMenu(R.string.tab_network, scrolls.getValue(AppTab.Network), networkScreens) { detail = it }
                 AppTab.Settings -> SettingsScreen(currentVersionName = BuildConfig.VERSION_NAME)
             }
         }
@@ -138,7 +159,7 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
     when (screen) {
         Screen.CtrlKey -> CtrlKeyScreen(onBack)
         Screen.KbdLight -> KbdLightScreen(onBack)
-        Screen.NavLock -> NavLockScreen(onBack)
+        Screen.NavLock -> NavLockScreen(onBack, onOpenToolbelt = { onNavigate(Screen.Toolbelt) })
         Screen.PinKeyboard -> PinKeyboardScreen(onBack)
         Screen.ImeBlock -> ImeBlockScreen(onBack)
         Screen.Calculator -> CalculatorScreen(onBack)
@@ -149,7 +170,7 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
         Screen.Dt2w -> Dt2wScreen(onBack)
         Screen.ExtraDim -> ExtraDimScreen(onBack)
         Screen.Recents -> RecentsScreen(onBack)
-        Screen.Toolbelt -> ToolbeltScreen(onBack)
+        Screen.Toolbelt -> ToolbeltScreen(onBack = { onNavigate(Screen.NavLock) })
         Screen.Gestures -> GesturesScreen(onBack)
         Screen.Wifi5g -> Wifi5gScreen(onBack)
         Screen.WirelessAdb -> WirelessAdbScreen(onBack)
@@ -168,7 +189,6 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
         Screen.Zram -> ZramScreen(onBack)
         Screen.ZygiskDetach -> ZygiskDetachScreen(onBack)
         Screen.BatteryUsage -> BatteryUsageScreen(onBack)
-        Screen.BatteryMeter -> BatteryMeterScreen(onBack)
         Screen.AirplaneScheduler -> AirplaneSchedulerScreen(onBack)
         Screen.QrEnlarger -> QrEnlargerScreen(onBack, onOpenGestures = { onNavigate(Screen.Gestures) })
         Screen.Home -> Unit
@@ -176,11 +196,11 @@ private fun DetailHost(screen: Screen, onNavigate: (Screen) -> Unit, onBack: () 
 }
 
 @Composable
-private fun CategoryMenu(@StringRes titleRes: Int, screens: List<Screen>, onNavigate: (Screen) -> Unit) {
+private fun CategoryMenu(@StringRes titleRes: Int, scrollState: ScrollState, screens: List<Screen>, onNavigate: (Screen) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -192,7 +212,7 @@ private fun CategoryMenu(@StringRes titleRes: Int, screens: List<Screen>, onNavi
 }
 
 @Composable
-private fun MenuEntry(screen: Screen, onClick: () -> Unit) {
+fun MenuEntry(screen: Screen, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

@@ -11,6 +11,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kgr.key2toolbox.R
+import com.kgr.key2toolbox.modules.MglruController
 import com.kgr.key2toolbox.modules.ZramController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -47,9 +49,13 @@ fun ZramScreen(onBack: () -> Unit) {
     var showApplyWarning by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var romDefaults by remember { mutableStateOf<ZramController.RomDefaults?>(null) }
+    var mglruSupported by remember { mutableStateOf(false) }
+    var mglruLive by remember { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
+            mglruSupported = MglruController.isSupported()
+            mglruLive = MglruController.liveEnabled()
             romDefaults = ZramController.romDefaults()
             selectedSize = ZramController.persistedSize()
                 ?: ZramController.currentLiveSize()
@@ -219,6 +225,55 @@ fun ZramScreen(onBack: () -> Unit) {
             onClick = { showApplyWarning = true }
         ) {
             Text(stringResource(R.string.zram_apply_now))
+        }
+
+        // MGLRU: page-reclaim algorithm, independent of the zram settings above.
+        if (mglruSupported) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(stringResource(R.string.mglru_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.desc_mglru), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(
+                            R.string.mglru_live_state,
+                            when (mglruLive) {
+                                true -> stringResource(R.string.mglru_state_on)
+                                false -> stringResource(R.string.mglru_state_off)
+                                null -> stringResource(R.string.generic_unknown)
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(stringResource(R.string.generic_enabled))
+                        Switch(
+                            checked = mglruLive == true,
+                            enabled = !busy,
+                            onCheckedChange = { enable ->
+                                busy = true
+                                scope.launch(Dispatchers.IO) {
+                                    val result = MglruController.setEnabled(enable)
+                                    mglruLive = result
+                                    busy = false
+                                    statusMessage = if (result == enable) {
+                                        context.getString(
+                                            if (enable) R.string.status_mglru_on else R.string.status_mglru_off
+                                        )
+                                    } else {
+                                        context.getString(R.string.status_mglru_failed)
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+            }
         }
 
         statusMessage?.let {

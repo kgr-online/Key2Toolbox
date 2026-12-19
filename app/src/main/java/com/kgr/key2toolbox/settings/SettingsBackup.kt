@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.kgr.key2toolbox.R
 import com.kgr.key2toolbox.modules.AdBlockController
+import com.kgr.key2toolbox.modules.NavController
 import com.kgr.key2toolbox.modules.AirplaneScheduler
 import com.kgr.key2toolbox.modules.AutoFocusController
 import com.kgr.key2toolbox.modules.BatteryMeterController
@@ -107,9 +108,7 @@ object SettingsBackup {
 
     /** Which BackupModule owns each key in the shared "key2tweaks" prefs file. */
     private val KEY2TWEAKS_MODULE_MAP: Map<String, BackupModule> = mapOf(
-        Key2AccessibilityService.KEY_NAV_LOCK to BackupModule.NAV_LOCK,
-        Key2AccessibilityService.KEY_NAV_GESTURE to BackupModule.NAV_LOCK,
-        Key2AccessibilityService.KEY_NAV_ALWAYS_OFF to BackupModule.NAV_LOCK,
+        NavController.KEY_MODE to BackupModule.NAV_LOCK,
         Key2AccessibilityService.KEY_PIN_INPUT to BackupModule.PIN_KEYBOARD,
         Key2AccessibilityService.KEY_IME_BLOCK to BackupModule.IME_BLOCK,
         Key2AccessibilityService.KEY_IME_BLOCK_APPS to BackupModule.IME_BLOCK,
@@ -139,7 +138,9 @@ object SettingsBackup {
         ToolbeltController.KEY_PER_APP_CONFIG to BackupModule.TOOLBELT,
         ToolbeltController.KEY_BELT_KEEP_APPS to BackupModule.TOOLBELT,
         TelemetryController.KEY_BLOCKED_PACKAGES to BackupModule.TELEMETRY,
-        ToolbeltController.KEY_PRIVACY_INDICATOR_OFF to BackupModule.TOOLBELT
+        TelemetryController.KEY_EXCLUDED_PACKAGES to BackupModule.TELEMETRY,
+        ToolbeltController.KEY_PRIVACY_INDICATOR_OFF to BackupModule.TOOLBELT,
+        ToolbeltController.KEY_PRIVACY_CAMMIC_OFF to BackupModule.TOOLBELT
     ) + GestureSettings.allKeys().associateWith { BackupModule.GESTURES }
 
     private const val KEY2TWEAKS_PREFS = "key2tweaks"
@@ -361,6 +362,14 @@ object SettingsBackup {
                     ToolbeltController.applyLocationIndicator(context, off)
                 } catch (e: Exception) {
                     // best-effort; don't fail the import over it
+                }
+            }
+            if (BackupModule.TOOLBELT in modules && key2tweaksJson.has(ToolbeltController.KEY_PRIVACY_CAMMIC_OFF)) {
+                try {
+                    val off = context.getSharedPreferences(KEY2TWEAKS_PREFS, Context.MODE_PRIVATE)
+                        .getBoolean(ToolbeltController.KEY_PRIVACY_CAMMIC_OFF, false)
+                    ToolbeltController.applyCamMicIndicator(context, off)
+                } catch (e: Exception) {
                 }
             }
         }

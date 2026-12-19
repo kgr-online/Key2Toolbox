@@ -86,6 +86,7 @@ fun ToolbeltScreen(onBack: () -> Unit) {
     var privacyIndicatorOff by remember {
         mutableStateOf(ToolbeltController.isPrivacyIndicatorOff(prefs))
     }
+    var camMicOff by remember { mutableStateOf(ToolbeltController.isCamMicIndicatorOff(prefs)) }
     var xposedActive by remember { mutableStateOf(ToolbeltController.isXposedActive()) }
     var navMode by remember { mutableStateOf(-1) }
     val slots: SnapshotStateList<Slot> =
@@ -97,12 +98,14 @@ fun ToolbeltScreen(onBack: () -> Unit) {
             val m = ToolbeltController.syncNavMode(context)
             val a = loadLaunchableApps(context)
             val liveIndicator = ToolbeltController.readLocationIndicatorEnabled()
+            val liveCamMic = ToolbeltController.readCamMicIndicatorEnabled()
             withContext(Dispatchers.Main) {
                 navMode = m
                 xposedActive = ToolbeltController.isXposedActive()
                 apps = a
                 // Ground-truth the switch against the live flag when we can read it.
                 if (liveIndicator != null) privacyIndicatorOff = !liveIndicator
+                camMicOff = !liveCamMic
             }
         }
     }
@@ -206,6 +209,27 @@ fun ToolbeltScreen(onBack: () -> Unit) {
             }
             Text(
                 stringResource(R.string.toolbelt_privacy_indicator_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.toolbelt_privacy_cammic), modifier = Modifier.weight(1f))
+                Switch(
+                    checked = camMicOff,
+                    onCheckedChange = { on ->
+                        camMicOff = on
+                        scope.launch(Dispatchers.IO) {
+                            val enabled = ToolbeltController.applyCamMicIndicator(context, on)
+                            withContext(Dispatchers.Main) { camMicOff = !enabled }
+                        }
+                    }
+                )
+            }
+            Text(
+                stringResource(R.string.toolbelt_privacy_cammic_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

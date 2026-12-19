@@ -78,7 +78,7 @@ accessibility-service status
   Store-installed, so apps that check the install source stop complaining
 - **Ticker Notifications** - scrolling status-bar banner instead of heads-up
   popups, with per-app / per-category blocklist
-- **ZRAM** - compression algorithm + size (Off / 2GB / 3GB / 4GB) + swappiness selector
+- **ZRAM** - compression algorithm + size (Off / 2GB / 2.5GB / 3GB / 4GB) + swappiness selector
 - **Zygisk Detach** - stop the Play Store force-updating chosen apps, via a
   bundled zygisk-detach module (needs root and Zygisk)
 - **Google TTS Quick Settings tile** - a shade tile that opens the Google
@@ -123,6 +123,13 @@ direct link there if it isn't. Reinstalling the app resets this, so it needs
 re-enabling after every fresh install. LED Notify Colors has the equivalent
 requirement for Settings → Notifications → Notification access, with its own
 banner.
+
+**Features the ROM already has.** Adaptive keyboard backlight, Lockscreen PIN on
+Keyboard and Double-Tap to Wake are provided by the Key2 LineageOS build itself
+(its Settings app, `com.blackberry.settings`). Toolbox looks for those strings
+at runtime (`RomFeatures`) and, when present, hides its own screen, refuses to
+activate its copy, and switches off whatever it had installed (boot scripts and
+the PIN daemon). On a ROM build without them the Toolbox screens appear again.
 
 ## Signing with your existing keystore
 

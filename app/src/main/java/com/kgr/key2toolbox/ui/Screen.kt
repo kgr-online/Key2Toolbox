@@ -38,7 +38,7 @@ sealed class Screen(
     )
     data object NavLock : Screen(
         R.string.title_nav_lock, R.string.subtitle_nav_lock,
-        listOf(AccessType.ACCESSIBILITY)
+        listOf(AccessType.ACCESSIBILITY, AccessType.ROOT)
     )
     data object PinKeyboard : Screen(
         R.string.title_pin_keyboard, R.string.subtitle_pin_keyboard,
@@ -133,9 +133,6 @@ sealed class Screen(
     data object AirplaneScheduler : Screen(
         R.string.title_airplane_scheduler, R.string.subtitle_airplane_scheduler,
         listOf(AccessType.ROOT)
-    )
-    data object BatteryMeter : Screen(
-        R.string.title_battery_meter, R.string.subtitle_battery_meter
     )
     data object Telemetry : Screen(
         R.string.title_telemetry, R.string.subtitle_telemetry,

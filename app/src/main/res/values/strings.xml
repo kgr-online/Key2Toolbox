@@ -72,8 +72,8 @@
     <string name="subtitle_key_remap">Currency or Convenience key remapped to Ctrl</string>
     <string name="title_kbd_light">Adaptive Keyboard Backlight</string>
     <string name="subtitle_kbd_light">Auto-dim with screen brightness</string>
-    <string name="title_nav_lock">Keyboard Nav Lock</string>
-    <string name="subtitle_nav_lock">Stop accidental nav presses</string>
+    <string name="title_nav_lock">Navigation</string>
+    <string name="subtitle_nav_lock">Keys, bar and gestures</string>
     <string name="title_pin_keyboard">Lockscreen PIN on Keyboard</string>
     <string name="subtitle_pin_keyboard">Type your PIN on hardware keys</string>
     <string name="title_ime_block">Per-App Keyboard Block</string>
@@ -176,12 +176,18 @@
     <string name="status_kbd_light_enabled">Keyboard backlight enabled. Persisted: %1$s.</string>
     <string name="status_kbd_light_disabled">Keyboard backlight disabled. Persisted: %1$s.</string>
     <string name="desc_pin_keyboard">Type your lockscreen PIN on the physical keyboard. Digits map phone-dialpad style: W E R = 1 2 3, S D F = 4 5 6, Z X C = 7 8 9, Q = 0. Enter confirms, Backspace deletes. No root needed - uses the accessibility service only.</string>
-    <string name="nav_lock_intro">Stops accidental Back / Home / Recents presses while the keyboard is showing. Pick a mode below.</string>
-    <string name="nav_lock_toggle">Keyboard Nav Lock</string>
-    <string name="nav_lock_gesture_desc">Double-tap Back (keep button): while typing, a single tap on Back is ignored - only a double-tap fires it. Only Back works this way; Android won\'t let an app gate Home/Recents. Off = all three buttons are fully disabled while typing (needs root).</string>
-    <string name="nav_lock_gesture_toggle">Double-tap Back</string>
-    <string name="nav_lock_always_off_desc">Disable nav buttons ALWAYS: keeps Back / Home / Recents disabled permanently, not just while typing. Navigate with gestures instead. Overrides the modes above; turn off to restore the buttons. Needs root.</string>
-    <string name="nav_lock_always_off_toggle">Disable ALWAYS</string>
+    <string name="nav_lock_intro">Chooses how you navigate. With the Toolbelt on this is automatic; with it off, pick a mode below.</string>
+    <string name="nav_policy_belt_on">The Toolbelt is on, so navigation follows it. While it shows: capacitive keys blocked, on-screen bar on, gesture navigation on, its hint hidden. While it is hidden (fullscreen apps, lockscreen): the keys work again and the on-screen bar goes away.</string>
+    <string name="nav_policy_mode_head">Without the Toolbelt</string>
+    <string name="nav_policy_mode_system">Leave to the system</string>
+    <string name="nav_policy_mode_system_desc">Toolbox changes nothing.</string>
+    <string name="nav_policy_mode_physical">Physical keys</string>
+    <string name="nav_policy_mode_physical_desc">Capacitive keys work; no on-screen bar and no gesture navigation.</string>
+    <string name="nav_policy_mode_gestures">Gestures</string>
+    <string name="nav_policy_mode_gestures_desc">Gesture navigation; the capacitive keys are blocked.</string>
+    <string name="nav_policy_mode_three">Three buttons</string>
+    <string name="nav_policy_mode_three_desc">On-screen Back / Home / Recents; the capacitive keys are blocked.</string>
+    <string name="nav_policy_root_note">Needs root. Your own settings are put back when you choose \"Leave to the system\" or the accessibility service stops.</string>
     <string name="dt2w_intro">Apply with the screen ON for the gesture to be configured on suspend.</string>
     <string name="status_dt2w_enabled">DT2W enabled. Persisted: %1$s.</string>
     <string name="status_dt2w_disabled">DT2W disabled. Persisted: %1$s.</string>
@@ -617,6 +623,8 @@
     <string name="toolbelt_restart_systemui">Restart launcher</string>
     <string name="toolbelt_privacy_indicator">Suppress the location privacy icon</string>
     <string name="toolbelt_privacy_indicator_hint">Every time an app reads your location, Android briefly forces the navigation bar back on top of the current fullscreen app to show the status-bar location icon. This turns that icon off system-wide (device_config privacy location_indicators_enabled = false) and freezes feature-flag sync so it survives a reboot. Trade-offs: you lose the visual cue that an app is using GPS, and no other device_config flag will update from the server. The microphone and camera indicators are not affected. Needs root.</string>
+    <string name="toolbelt_privacy_cammic">Suppress the camera and microphone chip</string>
+    <string name="toolbelt_privacy_cammic_hint">Turns off the green dot and the chip Android shows while an app uses the camera or microphone (device_config privacy camera_mic_icons_enabled = false), and freezes feature-flag sync so it survives a reboot. Trade-off: you lose the visual warning that something is recording, so only use it if you check that yourself. The location icon has its own switch above.</string>
     <string name="toolbelt_debug_hint">Nav bar not hiding after enabling? Run: adb logcat | grep Key2Toolbox-Xposed and each hook logs whether it attached. Launcher class names can drift between LineageOS builds; a launcher restart is needed for the nav bar to relayout.</string>
     <string name="toolbelt_per_app_visibility_title">When the app is fullscreen</string>
     <string name="toolbelt_per_app_vis_default">Use the global setting</string>
@@ -688,6 +696,8 @@
     <string name="recents_slim_anim_duration">Animation duration</string>
     <string name="recents_slim_anim_off">Off</string>
     <string name="recents_slim_anim_hint">Multiplies the base time and follows the system animation scale (Developer options). 100% matches the system speed.</string>
+    <string name="recents_keep_toolbox_title">Keep Toolbox running</string>
+    <string name="recents_keep_toolbox_desc">Close all skips Toolbox, and dismissing its own card only removes the card. Stopping the app would switch its accessibility service off.</string>
     <string name="recents_slim_corner_grid">Grid corner radius</string>
     <string name="recents_slim_corner_quilt">Masonry corner radius</string>
     <string name="recents_slim_corner_square">Square</string>
@@ -790,7 +800,6 @@
     <string name="title_qr_enlarger">QR / Aztec Enlarger</string>
     <string name="subtitle_qr_enlarger">Detect and display barcodes fullscreen at maximum brightness</string>
     <string name="qr_enlarger_desc">Scans the current screen for QR or Aztec codes (e.g. train tickets, boarding passes, store cards), displays them maximized on a pure white canvas at 100% brightness, and temporarily disables Extra Dim. Tapping or pressing any physical key dismisses the overlay and restores your previous display settings.</string>
-    <string name="qr_enlarger_test_button">Test now</string>
     <string name="qr_enlarger_trigger_title">How to trigger</string>
     <string name="qr_enlarger_trigger_desc">Assign it to an edge swipe or hold in Gestures.</string>
 
@@ -815,7 +824,6 @@
 
     <!-- Battery Meter -->
     <string name="title_battery_meter">Battery Meter</string>
-    <string name="subtitle_battery_meter">Live power, current, voltage and temperature, with an optional notification</string>
     <string name="battery_meter_intro">Live readings from the battery gauge. A negative power is the phone drawing from the battery; positive is energy entering it. While charging this is what reaches the cell, not what the charger delivers.</string>
     <string name="battery_meter_channel">Battery meter</string>
     <string name="battery_meter_charging">Charging</string>
@@ -831,4 +839,14 @@
     <string name="battery_meter_notify">Live notification</string>
     <string name="battery_meter_ma">Current is reported in mA</string>
     <string name="battery_meter_ma_desc">Turn this on if the power looks 1000 times too small or large: some kernels report milliamps where Android expects microamps.</string>
+    <string name="mglru_title">MGLRU (Multi-Gen LRU)</string>
+    <string name="desc_mglru">Multi-Generational LRU is a newer page-reclaim algorithm backported to this kernel, meant to improve what gets evicted when memory is low. The ROM leaves it off because its effect on performance and battery has not been assessed; it is not known to break anything. The choice is stored in persist.vendor.key2.mglru.enabled, applied immediately and kept across reboots.</string>
+    <string name="mglru_live_state">Kernel state: %1$s</string>
+    <string name="mglru_state_on">On</string>
+    <string name="mglru_state_off">Off</string>
+    <string name="status_mglru_on">MGLRU enabled.</string>
+    <string name="status_mglru_off">MGLRU disabled.</string>
+    <string name="status_mglru_failed">The kernel did not accept the change.</string>
+    <string name="recents_grid_anim_title">Overview animation speed</string>
+    <string name="recents_grid_anim_desc">Length of the Overview animations as a percentage of normal; lower is faster. It scales the launcher\'s animator duration (opening Overview, launching and dismissing apps there) on top of the system animator scale. Applies the next time Overview opens.</string>
 </resources>
